@@ -124,7 +124,7 @@ code{background:color-mix(in srgb,var(--fg) 10%,transparent);padding:1px 5px;bor
  <ul>
   <li><b>Difficulty → timing.</b> Difficulty d (0 to 100) means <code>2 × 40^(d/100)</code> years of normal-pace work: about 2 years at 0, 13 at 50, 80 at 100. The curve is a bell centred there, with the uncertainty slider as its width.</li>
   <li><b>Alignment has two crests</b> (a bimodal curve): an early technical one, and a later one that also needs political and human agreement. The weight between them and the delay of the later one are sliders. Deployment time goes into the extra years of the later crest. If you think alignment may turn out fine by default, lower the technical difficulty.</li>
-  <li><b>Pause = slower clock.</b> During the pause each side's progress clock runs at <code>1 / (1 + impact)</code> of normal speed (impact +100% = half speed). It never reaches zero, so leaks, rogue deployments and defectors still make progress. The pause fades in and out over the ramp.</li>
+  <li><b>Pause = changed clock.</b> ASI, technical alignment and political &amp; human alignment each get their own impact. During the pause that clock runs at <code>1 / (1 + impact)</code> of normal speed: +100% = half speed, 0% = unaffected, -50% = twice as fast. Slowing never reaches zero, so leaks, rogue deployments and defectors still make progress. The pause fades in and out over separate fade-in and fade-out times.</li>
   <li><b>Probability beyond 2100.</b> If a pause pushes some ASI mass past 2100, it is credited with the chance alignment is done by 2100. Alignment mass beyond 2100 counts as "not done".</li>
   <li><b>Not modelled:</b> correlation between capabilities and alignment progress, partial credit for late alignment, multiple actors, pauses that end early or restart.</li>
  </ul>
@@ -142,13 +142,13 @@ const work=d=>2*Math.pow(40,d/100);                 // difficulty 0-100 -> years
 function gauss(m,s){const f=ys.map(y=>Math.exp(-.5*((y-m)/s)**2)),z=f.reduce((a,b)=>a+b,0);return f.map(v=>v/z)}
 const cdf=f=>{let a=0;return f.map(v=>a+=v)};
 const diff=F=>F.map((v,i)=>v-(i?F[i-1]:0));
-// 1 inside the pause, 0 outside, smooth edges of length rp
-function win(t,t0,d,rp){if(d<=0)return 0;if(rp<=0)return(t>=t0&&t<t0+d)?1:0;return Math.max(0,sm((t-t0)/rp)-sm((t-t0-d)/rp))}
-// Run a density through a slower clock: clock rate = 1/(1+impact*pause). Mass pushed past the horizon is kept as 'left'.
-function warp(f0,impact,t0,d,rp){
+// 1 inside the pause, 0 outside; ri = fade-in years, ro = fade-out years
+function win(t,t0,d,ri,ro){if(d<=0)return 0;const up=ri<=0?(t>=t0?1:0):sm((t-t0)/ri),dn=ro<=0?(t>=t0+d?1:0):sm((t-t0-d)/ro);return Math.max(0,up-dn)}
+// Run a density through a changed clock: rate = 1/(1+impact*pause). impact > 0 slows, impact < 0 speeds up. Mass pushed past the horizon is kept as 'left'.
+function warp(f0,impact,t0,d,ri,ro){
  const F0=cdf(f0),at=x=>{if(x<0)return 0;const i=Math.floor(x);if(i>=N-1)return F0[N-1];return F0[i]+(F0[i+1]-F0[i])*(x-i)};
  let tau=Y0;const Fr=[];
- for(let i=0;i<N;i++){if(i>0)tau+=dt/(1+impact*win(ys[i]-dt/2,t0,d,rp));Fr.push(at((tau-Y0)/dt))}
+ for(let i=0;i<N;i++){if(i>0)tau+=dt/(1+impact*win(ys[i]-dt/2,t0,d,ri,ro));Fr.push(at((tau-Y0)/dt))}
  return {f:diff(Fr),F:Fr,left:1-Fr[N-1]};
 }
 // pbloom = sum_t P(ASI at t) * F(t); ASI still pending at the horizon is credited with F(horizon)
@@ -159,7 +159,10 @@ function model(v,pl){
  const fa0=gauss(c.a,v.rs),g1=gauss(c.e,v.bs),g2=gauss(c.l,v.bs*1.5);
  const fc0=g1.map((x,i)=>(1-w)*x+w*g2[i]);
  const A0={f:fa0,F:cdf(fa0),left:0},C0={f:fc0,F:cdf(fc0),left:0};
- const A=warp(fa0,v.sa/100,v.ps,pl,v.rp),C=warp(fc0,v.sc/100,v.ps,pl,v.rp);
+ const A=warp(fa0,v.sa/100,v.ps,pl,v.ri,v.ro);
+ // each alignment crest has its own pause impact; mix after warping (warping is linear)
+ const T=warp(g1,v.st/100,v.ps,pl,v.ri,v.ro),H=warp(g2,v.sh/100,v.ps,pl,v.ri,v.ro);
+ const CF=T.F.map((x,i)=>(1-w)*x+w*H.F[i]),C={F:CF,f:diff(CF),left:0};
  return {fa0,fc0,fa:A.f,fc:C.f,Fc:C.F,leftA:A.left,p:pb(A,C),p0:pb(A0,C0)};
 }
 /* ================= /MODEL ================= */
@@ -173,24 +176,27 @@ const SL=[
  ['wl','What do we need for bloom?',0,100,1,40,'wl','0% = the technical crest is enough. 100% = we also need the political & human crest. Your belief about how much of the problem is coordination, not engineering.','ali'],
  ['bs','Uncertainty (± years)',1,30,1,8,'y','Width of the alignment crests.','ali'],
  ['ps','Pause starts',2026,2060,1,2028,'','Year the pause begins.','pause'],
- ['pl','Pause length (years)',1,40,1,10,'y','How long the pause lasts.','pause'],
- ['sa','Impact on difficulty of ASI',0,300,5,150,'+%','+100% = ASI work becomes twice as hard while paused (half speed). Never reaches zero, so leaks still happen.','pause'],
- ['sc','Impact on difficulty of alignment',0,300,5,40,'+%','Same idea for alignment research (loses frontier models, talent, funding...). If this is higher than the ASI impact, the pause hurts.','pause'],
- ['rp','Ramp in/out (years)',0,10,.5,2,'y','How long the pause takes to bite and to fade.','pause'],
+ ['pl','Pause length (years)',1,40,1,10,'y','Years from the start until the pause is lifted. The fade-in happens inside this window, the fade-out right after it.','pause'],
+ ['ri','Fade in (years)',0,10,.5,2,'y','How long the pause takes to reach full strength. 0 = instant.','pause'],
+ ['ro','Fade out (years)',0,10,.5,2,'y','How long it takes to wind down after the pause ends. 0 = instant.','pause'],
+ ['sa','Impact on difficulty of ASI',-75,300,5,150,'+%','+100% = ASI work becomes twice as hard while paused (half speed). Never reaches zero, so leaks still happen. Negative = the pause speeds it up (-50% = twice as fast).','pause'],
+ ['st','Impact on difficulty of technical alignment',-75,300,5,40,'+%','Same scale, for technical alignment research (loses frontier models, talent, funding...). Negative = more time to catch up speeds it up.','pause'],
+ ['sh','Impact on difficulty of political & human alignment',-75,300,5,40,'+%','Same scale, for the political and human side (coordination, values). A pause might slow it (attention moves elsewhere) or speed it up (more time to negotiate).','pause'],
 ];
 const GROUPS={asi:'🔴 ASI',ali:'🔵 Alignment'};
 const DEF={};SL.forEach(s=>DEF[s[0]]=s[5]);DEF.vend=2060;DEF.pon=0;
 const PRESETS={
  'Default (no pause)':{},
- 'Pause helps (ASI is easy to stop, alignment is not)':{pon:1,sa:200,sc:30,pl:10},
- 'Pause hurts (it slows alignment more than ASI)':{pon:1,sa:100,sc:200,pl:10},
- 'Leaky pause, short timelines':{pon:1,da:20,sa:60,sc:40,pl:5},
+ 'Pause helps (ASI is easy to stop, alignment is not)':{pon:1,sa:200,st:30,sh:30,pl:10},
+ 'Pause hurts (it slows alignment more than ASI)':{pon:1,sa:100,st:200,sh:200,pl:10},
+ 'Pause buys time for political alignment':{pon:1,sa:150,st:60,sh:-40,wl:70,pl:10},
+ 'Leaky pause, short timelines':{pon:1,da:20,sa:60,st:40,sh:40,pl:5},
  'Alignment is mostly political':{wl:85,gp:30},
 };
 
 const $=id=>document.getElementById(id);
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const fmtV=(s,x)=>s[6]=='wl'?x+'% political & human':s[6]=='%'?x+'%':s[6]=='+%'?'+'+x+'%':s[6]=='y'?x+' yrs':x;
+const fmtV=(s,x)=>s[6]=='wl'?x+'% political & human':s[6]=='%'?x+'%':s[6]=='+%'?(x>0?'+':'')+x+'%':s[6]=='y'?x+' yrs':x;
 
 // build sliders
 const mk=(s,el)=>{const d=document.createElement('div');d.className='sl';
@@ -217,7 +223,7 @@ function drawMain(cv,W,H,dpr,pal,m,v){
  g.font='11px system-ui,sans-serif';
  for(let y=2030;y<=YV;y+=10){g.strokeStyle=pal.fg;g.globalAlpha=.08;g.beginPath();g.moveTo(X(y),T);g.lineTo(X(y),B);g.stroke();g.globalAlpha=.6;g.fillStyle=pal.fg;g.fillText(y,X(y)-12,H-9)}
  g.globalAlpha=1;
- if(v.pon&&v.pl>0){g.fillStyle='rgba(128,128,128,.2)';g.fillRect(X(v.ps+v.rp/2),T,Math.max(0,X(v.ps+v.pl-v.rp/2)-X(v.ps+v.rp/2)),B-T)}
+ if(v.pon&&v.pl>0){g.fillStyle='rgba(128,128,128,.2)';g.fillRect(X(v.ps+v.ri/2),T,Math.max(0,X(v.ps+v.pl+v.ro/2)-X(v.ps+v.ri/2)),B-T)}
  const line=(f,col,w,dash,ym)=>{g.beginPath();cut(f).forEach((a,i)=>{const x=X(ys[i]),yy=ym(a);i?g.lineTo(x,yy):g.moveTo(x,yy)});g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash);g.lineJoin='round';g.stroke();g.setLineDash([])};
  line(m.Fc,'#4a9eff',1.5,[2,4],a=>B-a*(B-T)*.95);
  if(v.pon&&v.pl>0){line(m.fa0,'rgba(255,107,107,.35)',1.5,[4,3],Yv);line(m.fc0,'rgba(74,158,255,.35)',1.5,[4,3],Yv)}
