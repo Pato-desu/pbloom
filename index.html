@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>pbloom: does a pause help? (ASI vs. alignment race)</title>
+<!--
+  pbloom explorer: a toy model of "P(ASI arrives after alignment is solved)" and how a pause changes it.
+  Single file, no dependencies, MIT licensed. Fork it, change the assumptions in the MODEL section, send it back.
+  Every number is a made-up illustration until you put your own beliefs into the sliders.
+-->
+<style>
+.w{--fg:var(--foreground,#e7e9ee);--mut:var(--muted-foreground,#9aa0ad);--acc:var(--accent,#8b9dff);--bd:var(--border,#2a2f3a);--cd:var(--card,#151922);
+ --red:#ff6b6b;--blue:#4a9eff;--grn:#6fd08c;
+ font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg);max-width:1000px;margin:0 auto;padding:4px}
+.w *{box-sizing:border-box}
+.hero{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:10px;margin-bottom:10px}
+@media(max-width:700px){.hero{grid-template-columns:1fr}}
+.tile{border:1px solid var(--bd);border-radius:14px;padding:12px 16px;background:var(--cd)}
+.tile.main{background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 18%,var(--cd)),var(--cd))}
+.tile small{display:block;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.tile .n{font-size:30px;font-weight:700;line-height:1.15}
+.tile.main .n{font-size:44px;color:var(--acc)}
+.up{color:var(--grn)}.down{color:var(--red)}
+.card{border:1px solid var(--bd);border-radius:14px;padding:12px 16px;margin:10px 0;background:var(--cd)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:760px){.cols{grid-template-columns:1fr}}
+.cols .card{margin:0}
+h4{margin:2px 0 8px;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em}
+h4.sub{margin-top:14px}
+canvas{width:100%;display:block}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 0}
+.chip{font-size:12px;border:1px solid var(--bd);border-radius:99px;padding:2px 10px;color:var(--mut)}
+.chip i{display:inline-block;width:14px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.sl{margin:9px 0}
+.sl .top{display:flex;justify-content:space-between;gap:8px}
+.sl label{font-weight:550}
+.sl b{color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sl input[type=range]{width:100%;accent-color:var(--acc);margin:3px 0 0}
+.hint{font-size:12px;color:var(--mut)}
+.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button,select{font:inherit;color:var(--fg);background:transparent;border:1px solid var(--bd);border-radius:9px;padding:5px 11px;cursor:pointer}
+button:hover,select:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);color:#0b0d12;border-color:var(--acc);font-weight:600}
+select option{color:#111}
+input[type=text]{font:inherit;color:var(--fg);background:transparent;border:1px solid var(--bd);border-radius:9px;padding:5px 10px;min-width:0}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+th,td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--bd);font-variant-numeric:tabular-nums}
+th{color:var(--mut);font-weight:500}
+details summary{cursor:pointer;font-weight:600}
+details p,details li{color:var(--mut)}
+code{background:color-mix(in srgb,var(--fg) 10%,transparent);padding:1px 5px;border-radius:5px}
+#toast{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:var(--acc);color:#0b0d12;padding:6px 14px;border-radius:99px;font-weight:600;opacity:0;transition:.25s;pointer-events:none}
+#toast.on{opacity:1}
+.foot{color:var(--mut);font-size:12px;text-align:center;margin:12px 0 4px}
+</style></head><body>
+<div class="w" id="app">
+
+<div class="hero">
+ <div class="tile main"><small>pbloom: with the pause</small><div class="n" id="p">–</div><div class="hint" id="note"></div></div>
+ <div class="tile"><small>without any pause</small><div class="n" id="p0">–</div></div>
+ <div class="tile"><small>pause effect</small><div class="n" id="pd">–</div><div class="hint" id="pv"></div></div>
+</div>
+
+<div class="card">
+ <div class="bar" style="justify-content:space-between">
+  <h4 style="margin:0">When do ASI and alignment arrive?</h4>
+  <span class="bar"><span class="hint">chart shows until</span>
+   <select id="vend"><option>2050</option><option selected>2060</option><option>2080</option><option>2100</option></select></span>
+ </div>
+ <canvas id="c" style="height:260px"></canvas>
+ <div class="legend">
+  <span class="chip"><i style="color:var(--red)"></i>ASI arrival</span>
+  <span class="chip"><i style="color:var(--blue)"></i>alignment solved</span>
+  <span class="chip"><i style="color:var(--blue);border-top-style:dotted"></i>chance alignment is done by then (CDF)</span>
+  <span class="chip">faint = no-pause version</span>
+  <span class="chip">grey band = pause</span>
+ </div>
+</div>
+
+<div class="bar" style="margin:8px 0"><span class="hint">Start from a scenario:</span>
+ <select id="preset"></select>
+ <button id="reset">Reset</button></div>
+
+<div class="cols">
+ <div class="card" id="g_asi"></div>
+ <div class="card" id="g_pause"></div>
+</div>
+<div class="cols" style="margin-top:10px">
+ <div class="card" id="g_ali"></div>
+ <div class="card" id="g_extra"></div>
+</div>
+
+<div class="card">
+ <h4>Does a longer pause help? (all other sliders fixed)</h4>
+ <canvas id="s" style="height:160px"></canvas>
+ <div class="hint">Above the dashed line = the pause helps. Below it = the pause hurts. Dot = your current pause length.</div>
+</div>
+
+<div class="card">
+ <h4>Save &amp; share</h4>
+ <div class="bar">
+  <input type="text" id="sname" placeholder="Name this scenario" style="flex:1;min-width:160px">
+  <button class="pri" id="save">Save scenario</button>
+ </div>
+ <div id="scen"></div>
+ <div class="bar" style="margin-top:10px">
+  <button id="xpng">Chart as PNG</button>
+  <button id="xcsv">Curves as CSV</button>
+  <button id="xscen">Scenarios as CSV</button>
+  <button id="xjson">Settings (.json)</button>
+  <button id="ijson">Load settings…</button>
+  <button id="xlink">Share link</button>
+  <input type="file" id="ifile" accept=".json" hidden>
+ </div>
+ <input type="text" id="linkbox" readonly style="width:100%;margin-top:8px;display:none">
+ <div class="hint" style="margin-top:6px">Settings are also saved automatically in this browser. Share links and downloads work best when this page is opened as a normal file or web page rather than inside a preview pane.</div>
+</div>
+
+<div class="card"><details>
+ <summary>How the model works</summary>
+ <p><b>Goal:</b> pbloom = chance that alignment is solved before (or a lead time before) ASI arrives.</p>
+ <p><code>pbloom = Σ over years t of  P(ASI arrives in t) × [ F(t − lead) + (1 − F(t − lead)) × luck ]</code><br>
+ where <code>F(t)</code> is the chance alignment is already done by year <code>t</code> (the CDF, i.e. the running total of the blue curve).</p>
+ <ul>
+  <li><b>Difficulty → timing.</b> Difficulty d (0 to 100) means <code>2 × 40^(d/100)</code> years of normal-pace work: about 2 years at 0, 13 at 50, 80 at 100. The curve is a bell centred there, with the uncertainty slider as its width.</li>
+  <li><b>Alignment has two crests</b> (a bimodal curve): an early technical one, and a later one that also needs political and human agreement. The weight between them and the delay of the later one are sliders.</li>
+  <li><b>Pause = slower clock.</b> During the pause each side's progress clock runs at <code>1 / (1 + impact)</code> of normal speed (impact +100% = half speed). It never reaches zero, so leaks, rogue deployments and defectors still make progress. The pause fades in and out over the ramp.</li>
+  <li><b>Probability beyond 2100.</b> If a pause pushes some ASI mass past 2100, it is credited with the chance alignment is done by 2100. Alignment mass beyond 2100 counts as "not done".</li>
+  <li><b>Not modelled:</b> correlation between capabilities and alignment progress, partial credit for late alignment, multiple actors, pauses that end early or restart.</li>
+ </ul>
+ <p>To change an assumption, edit the <code>MODEL</code> section of the script. It is about 40 lines.</p>
+</details></div>
+<div class="foot">pbloom explorer · single file · MIT · every default is an illustration, not a forecast</div>
+<div id="toast"></div>
+</div>
+
+<script>
+/* ================= MODEL ================= */
+const Y0=2026,Y1=2100,dt=.25,N=(Y1-Y0)/dt+1,ys=[...Array(N)].map((_,i)=>Y0+i*dt);
+const sm=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
+const work=d=>2*Math.pow(40,d/100);                 // difficulty 0-100 -> years of normal-pace work
+function gauss(m,s){const f=ys.map(y=>Math.exp(-.5*((y-m)/s)**2)),z=f.reduce((a,b)=>a+b,0);return f.map(v=>v/z)}
+const cdf=f=>{let a=0;return f.map(v=>a+=v)};
+const diff=F=>F.map((v,i)=>v-(i?F[i-1]:0));
+// 1 inside the pause, 0 outside, smooth edges of length rp
+function win(t,t0,d,rp){if(d<=0)return 0;if(rp<=0)return(t>=t0&&t<t0+d)?1:0;return Math.max(0,sm((t-t0)/rp)-sm((t-t0-d)/rp))}
+// Run a density through a slower clock: clock rate = 1/(1+impact*pause). Mass pushed past the horizon is kept as 'left'.
+function warp(f0,impact,t0,d,rp){
+ const F0=cdf(f0),at=x=>{if(x<0)return 0;const i=Math.floor(x);if(i>=N-1)return F0[N-1];return F0[i]+(F0[i+1]-F0[i])*(x-i)};
+ let tau=Y0;const Fr=[];
+ for(let i=0;i<N;i++){if(i>0)tau+=dt/(1+impact*win(ys[i]-dt/2,t0,d,rp));Fr.push(at((tau-Y0)/dt))}
+ return {f:diff(Fr),F:Fr,left:1-Fr[N-1]};
+}
+// pbloom = sum_t P(ASI at t) * [F(t-lead) + (1-F(t-lead))*luck]; ASI still pending at the horizon is credited with F(horizon)
+function pb(A,C,lead,luck){const k=Math.round(lead/dt);let s=0;
+ for(let i=0;i<N;i++){const j=i-k,c=j<0?0:C.F[j];s+=A.f[i]*(c+(1-c)*luck)}
+ const cEnd=C.F[N-1];return s+A.left*(cEnd+(1-cEnd)*luck)}
+function crests(v){const a=Y0+work(v.da),e=Y0+work(v.dc);return {a,e,l:e+v.gp}}
+function model(v,pl){
+ const luck=v.ep/100,w=v.wl/100,c=crests(v);
+ const fa0=gauss(c.a,v.rs),g1=gauss(c.e,v.bs),g2=gauss(c.l,v.bs*1.5);
+ const fc0=g1.map((x,i)=>(1-w)*x+w*g2[i]);
+ const A0={f:fa0,F:cdf(fa0),left:0},C0={f:fc0,F:cdf(fc0),left:0};
+ const A=warp(fa0,v.sa/100,v.ps,pl,v.rp),C=warp(fc0,v.sc/100,v.ps,pl,v.rp);
+ return {fa0,fc0,fa:A.f,fc:C.f,Fc:C.F,leftA:A.left,p:pb(A,C,v.ld,luck),p0:pb(A0,C0,v.ld,luck)};
+}
+/* ================= /MODEL ================= */
+
+/* ---- slider definitions: [id,label,min,max,step,default,unit,hint,group] ---- */
+const SL=[
+ ['da','Difficulty of ASI',0,100,1,40,'','How much normal-pace work ASI needs. 0 = trivial, 100 = extremely hard. This is where your beliefs about how easy ASI is go.','asi'],
+ ['rs','Uncertainty (± years)',1,25,1,6,'y','How spread out your guess is. Small = confident, large = "could be much sooner or later".','asi'],
+ ['dc','Difficulty of technical alignment',0,100,1,45,'','Same scale as ASI difficulty. This sets the early crest.','ali'],
+ ['wl','Alignment: political & human vs. unilateral technical',0,100,1,40,'%','0% = alignment is a purely technical problem one actor can solve alone. 100% = it also needs governments and people to agree on values first.','ali'],
+ ['gp','Extra years on the political/human path',0,60,1,20,'y','How much later the second crest sits. Can include deployment and coordination time, not only research.','ali'],
+ ['bs','Uncertainty (± years)',1,30,1,8,'y','Width of the alignment crests.','ali'],
+ ['ps','Pause starts',2026,2060,1,2028,'','Year the pause begins.','pause'],
+ ['pl','Pause length (years)',0,40,1,10,'y','0 = no pause.','pause'],
+ ['sa','Impact on difficulty of ASI',0,300,5,150,'+%','+100% = ASI work becomes twice as hard while paused (half speed). Never reaches zero, so leaks still happen.','pause'],
+ ['sc','Impact on difficulty of alignment',0,300,5,40,'+%','Same idea for alignment research (loses frontier models, talent, funding...). If this is higher than the ASI impact, the pause hurts.','pause'],
+ ['rp','Ramp in/out (years)',0,10,.5,2,'y','How long the pause takes to bite and to fade.','pause'],
+ ['ld','Lead time needed',0,15,1,0,'y','Alignment must be done this many years BEFORE ASI to count (time to build it into the systems and deploy). 0 = the day before is enough.','extra'],
+ ['ep','Luck: good outcome without alignment',0,50,1,0,'%','If alignment comes too late, the chance things go fine anyway ("alignment by default", or just luck). 0 = too late means bad.','extra'],
+];
+const GROUPS={asi:'🔴 ASI (no pause)',ali:'🔵 Alignment (no pause)',pause:'⏸ Pause',extra:'⚙ Extras'};
+const DEF={};SL.forEach(s=>DEF[s[0]]=s[5]);DEF.vend=2060;
+const PRESETS={
+ 'Default':{},
+ 'Pause helps (ASI is easy to stop, alignment is not)':{sa:200,sc:30,pl:10},
+ 'Pause hurts (it slows alignment more than ASI)':{sa:100,sc:200,pl:10},
+ 'Leaky pause, short timelines':{da:20,sa:60,sc:40,pl:5},
+ 'Alignment is mostly political':{wl:85,gp:30},
+ 'No pause':{pl:0},
+};
+
+const $=id=>document.getElementById(id);
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const fmtV=(s,x)=>s[6]=='%'?x+'%':s[6]=='+%'?'+'+x+'%':s[6]=='y'?x+' yrs':x;
+
+// build sliders
+Object.keys(GROUPS).forEach(g=>{
+ const el=$('g_'+g);el.innerHTML='<h4>'+GROUPS[g]+'</h4>';
+ SL.filter(s=>s[8]==g).forEach(s=>{
+  const d=document.createElement('div');d.className='sl';
+  d.innerHTML='<div class="top"><label for="'+s[0]+'">'+s[1]+'</label><b id="'+s[0]+'_v"></b></div>'+
+   '<input type="range" id="'+s[0]+'" min="'+s[2]+'" max="'+s[3]+'" step="'+s[4]+'" value="'+s[5]+'">'+
+   '<div class="hint">'+s[7]+'</div>'+(s[0]=='da'||s[0]=='dc'?'<div class="hint" id="'+s[0]+'_r" style="color:var(--acc)"></div>':'');
+  el.appendChild(d)});
+});
+$('preset').innerHTML=Object.keys(PRESETS).map(k=>'<option>'+k+'</option>').join('');
+
+const getV=()=>{const v={};SL.forEach(s=>v[s[0]]=+$(s[0]).value);v.vend=+$('vend').value;return v};
+const setV=o=>{SL.forEach(s=>{if(o[s[0]]!==undefined)$(s[0]).value=o[s[0]]});if(o.vend)$('vend').value=o.vend};
+const toast=t=>{const e=$('toast');e.textContent=t;e.className='on';clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='',2200)};
+
+/* ================= DRAWING ================= */
+function drawMain(cv,W,H,dpr,pal,m,v){
+ cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+ if(pal.bg){g.fillStyle=pal.bg;g.fillRect(0,0,W,H)}
+ const YV=v.vend,L=10,R=W-10,T=12,B=H-26,X=y=>L+(y-Y0)/(YV-Y0)*(R-L);
+ const NV=Math.round((YV-Y0)/dt)+1,cut=a=>a.slice(0,NV);
+ const mx=Math.max(...cut(m.fa),...cut(m.fa0),...cut(m.fc),...cut(m.fc0)),Yv=f=>B-(f/mx)*(B-T)*.95;
+ g.font='11px system-ui,sans-serif';
+ for(let y=2030;y<=YV;y+=10){g.strokeStyle=pal.fg;g.globalAlpha=.08;g.beginPath();g.moveTo(X(y),T);g.lineTo(X(y),B);g.stroke();g.globalAlpha=.6;g.fillStyle=pal.fg;g.fillText(y,X(y)-12,H-9)}
+ g.globalAlpha=1;
+ if(v.pl>0){g.fillStyle='rgba(128,128,128,.2)';g.fillRect(X(v.ps+v.rp/2),T,Math.max(0,X(v.ps+v.pl-v.rp/2)-X(v.ps+v.rp/2)),B-T)}
+ const line=(f,col,w,dash,ym)=>{g.beginPath();cut(f).forEach((a,i)=>{const x=X(ys[i]),yy=ym(a);i?g.lineTo(x,yy):g.moveTo(x,yy)});g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash);g.lineJoin='round';g.stroke();g.setLineDash([])};
+ line(m.Fc,'#4a9eff',1.5,[2,4],a=>B-a*(B-T)*.95);
+ if(v.pl>0){line(m.fa0,'rgba(255,107,107,.35)',1.5,[4,3],Yv);line(m.fc0,'rgba(74,158,255,.35)',1.5,[4,3],Yv)}
+ line(m.fc,'#4a9eff',2.5,[],Yv);line(m.fa,'#ff6b6b',2.5,[],Yv);
+}
+function drawSweep(cv,W,H,dpr,pal,v){
+ cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+ if(pal.bg){g.fillStyle=pal.bg;g.fillRect(0,0,W,H)}
+ const pts=[];for(let l=0;l<=40;l++)pts.push(model(v,l).p);
+ const base=pts[0],lo=Math.max(0,Math.min(...pts)-.03),hi=Math.min(1,Math.max(...pts)+.03);
+ const SX=l=>40+l/40*(W-52),SY=p=>H-22-(p-lo)/(hi-lo)*(H-34);
+ g.font='11px system-ui,sans-serif';g.fillStyle=pal.fg;g.globalAlpha=.6;
+ [0,10,20,30,40].forEach(l=>g.fillText(l+'y',SX(l)-8,H-6));
+ g.fillText((hi*100).toFixed(0)+'%',0,14);g.fillText((lo*100).toFixed(0)+'%',0,H-24);g.globalAlpha=1;
+ g.strokeStyle=pal.fg;g.globalAlpha=.5;g.setLineDash([5,4]);g.beginPath();g.moveTo(SX(0),SY(base));g.lineTo(SX(40),SY(base));g.stroke();g.setLineDash([]);g.globalAlpha=1;
+ g.beginPath();pts.forEach((p,i)=>i?g.lineTo(SX(i),SY(p)):g.moveTo(SX(i),SY(p)));g.strokeStyle='#6fd08c';g.lineWidth=2.5;g.stroke();
+ g.fillStyle='#6fd08c';g.beginPath();g.arc(SX(v.pl),SY(pts[v.pl]),5,0,7);g.fill();
+}
+const livePal=()=>({fg:getComputedStyle($('app')).color});
+
+function render(){
+ const v=getV();
+ SL.forEach(s=>$(s[0]+'_v').textContent=fmtV(s,v[s[0]]));
+ const c=crests(v);
+ $('da_r').textContent='→ ASI most likely around '+Math.round(c.a)+' with no pause';
+ $('dc_r').textContent='→ technical crest ~'+Math.round(c.e)+', political/human crest ~'+Math.round(c.l);
+ const m=model(v,v.pl),d=(m.p-m.p0)*100;
+ $('p').textContent=(m.p*100).toFixed(1)+'%';$('p0').textContent=(m.p0*100).toFixed(1)+'%';
+ const e=$('pd'),ds=Math.abs(d)<.05?'0.0':(d>0?'+':'')+d.toFixed(1);
+ e.textContent=ds+' pts';e.className='n '+(d>.05?'up':d<-.05?'down':'');
+ $('pv').textContent=Math.abs(d)<.05?'no real change':d>0?'the pause helps':'the pause hurts';
+ $('note').textContent=m.leftA>.005?(m.leftA*100).toFixed(0)+'% of ASI mass is pushed past 2100 by the pause':'';
+ const cv=$('c'),dpr=devicePixelRatio||1,pal=livePal();
+ drawMain(cv,cv.clientWidth,cv.clientHeight,dpr,pal,m,v);
+ const sv=$('s');drawSweep(sv,sv.clientWidth,sv.clientHeight,dpr,pal,v);
+ store.set('pbloom.v1',v);
+ return {v,m};
+}
+
+/* ================= SAVE / EXPORT ================= */
+let scen=store.get('pbloom.scen')||[];
+function renderScen(){
+ if(!scen.length){$('scen').innerHTML='<div class="hint" style="margin-top:8px">No saved scenarios yet. Set the sliders, name it, and save to compare later.</div>';return}
+ $('scen').innerHTML='<table><tr><th>Name</th><th>No pause</th><th>With pause</th><th>Effect</th><th></th></tr>'+scen.map((s,i)=>{
+  const d=(s.p-s.p0)*100;return '<tr><td>'+s.name.replace(/</g,'&lt;')+'</td><td>'+(s.p0*100).toFixed(1)+'%</td><td>'+(s.p*100).toFixed(1)+'%</td><td class="'+(d>.05?'up':d<-.05?'down':'')+'">'+(d>0?'+':'')+d.toFixed(1)+'</td><td><button data-l="'+i+'">Load</button> <button data-x="'+i+'">✕</button></td></tr>'}).join('')+'</table>';
+}
+$('scen').addEventListener('click',e=>{const t=e.target;
+ if(t.dataset.l!==undefined){setV(scen[+t.dataset.l].v);render();toast('Loaded')}
+ if(t.dataset.x!==undefined){scen.splice(+t.dataset.x,1);store.set('pbloom.scen',scen);renderScen()}});
+$('save').onclick=()=>{const {v,m}=render();scen.push({name:$('sname').value.trim()||('Scenario '+(scen.length+1)),v,p:m.p,p0:m.p0});store.set('pbloom.scen',scen);$('sname').value='';renderScen();toast('Saved')};
+function dl(name,mime,data){const b=data instanceof Blob?data:new Blob([data],{type:mime}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Downloading '+name)}
+const csvq=x=>'"'+String(x).replace(/"/g,'""')+'"';
+$('xcsv').onclick=()=>{const {v,m}=render();let o='year,asi_no_pause,asi_with_pause,alignment_no_pause,alignment_with_pause,alignment_done_by_year_with_pause\n';
+ ys.forEach((y,i)=>{if(i%4==0)o+=[y,m.fa0[i],m.fa[i],m.fc0[i],m.fc[i],m.Fc[i]].map(x=>+(+x).toFixed(6)).join(',')+'\n'});dl('pbloom-curves.csv','text/csv',o)};
+$('xscen').onclick=()=>{if(!scen.length)return toast('Nothing saved yet');const ks=SL.map(s=>s[0]);
+ let o=['name',...ks,'vend','pbloom_no_pause','pbloom_with_pause'].join(',')+'\n';
+ scen.forEach(s=>o+=[csvq(s.name),...ks.map(k=>s.v[k]),s.v.vend,s.p0.toFixed(5),s.p.toFixed(5)].join(',')+'\n');dl('pbloom-scenarios.csv','text/csv',o)};
+$('xjson').onclick=()=>{const {v,m}=render();dl('pbloom-settings.json','application/json',JSON.stringify({settings:v,result:{pbloom_with_pause:m.p,pbloom_no_pause:m.p0}},null,2))};
+$('ijson').onclick=()=>$('ifile').click();
+$('ifile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const j=JSON.parse(t);setV(j.settings||j);render();toast('Settings loaded')}catch(x){toast('Could not read that file')}})};
+$('xlink').onclick=()=>{const {v}=render(),url=location.href.split('#')[0]+'#'+btoa(JSON.stringify(v)),b=$('linkbox');b.style.display='block';b.value=url;b.select();
+ try{navigator.clipboard.writeText(url).then(()=>toast('Link copied'),()=>toast('Copy the link below'))}catch(x){toast('Copy the link below')};try{history.replaceState(null,'','#'+btoa(JSON.stringify(v)))}catch(x){}};
+$('xpng').onclick=()=>{const {v,m}=render(),W=1200,pal={fg:'#e7e9ee',bg:'#0e1117'},c1=document.createElement('canvas'),c2=document.createElement('canvas'),o=document.createElement('canvas');
+ drawMain(c1,W,520,1,pal,m,v);drawSweep(c2,W,260,1,pal,v);o.width=W;o.height=130+520+260+40;const g=o.getContext('2d');
+ g.fillStyle=pal.bg;g.fillRect(0,0,o.width,o.height);g.fillStyle=pal.fg;g.font='bold 30px system-ui,sans-serif';
+ g.fillText('pbloom '+(m.p*100).toFixed(1)+'%  (no pause '+(m.p0*100).toFixed(1)+'%, effect '+((m.p-m.p0)*100>0?'+':'')+((m.p-m.p0)*100).toFixed(1)+' pts)',20,42);
+ g.font='15px system-ui,sans-serif';g.globalAlpha=.75;
+ const L=SL.map(s=>s[1].split(':')[0].slice(0,34)+' '+fmtV(s,v[s[0]]));
+ for(let i=0;i<L.length;i+=3)g.fillText(L.slice(i,i+3).join('   ·   '),20,72+i/3*20);g.globalAlpha=1;
+ g.drawImage(c1,0,130);g.drawImage(c2,0,130+520+20);
+ o.toBlob(b=>dl('pbloom.png','image/png',b))};
+$('preset').onchange=()=>{setV({...DEF,vend:+$('vend').value,...PRESETS[$('preset').value]});render()};
+$('reset').onclick=()=>{setV(DEF);$('preset').selectedIndex=0;render()};
+SL.forEach(s=>$(s[0]).addEventListener('input',render));$('vend').addEventListener('change',render);addEventListener('resize',render);
+
+/* ---- boot ---- */
+if(parent===window&&!getComputedStyle(document.documentElement).getPropertyValue('--foreground').trim()){document.body.style.cssText='margin:0;padding:16px;background:#0e1117;color:#e7e9ee'}
+let init=null;try{if(location.hash.length>1)init=JSON.parse(atob(location.hash.slice(1)))}catch(e){}
+setV(init||store.get('pbloom.v1')||DEF);renderScen();render();
+</script></body></html>
