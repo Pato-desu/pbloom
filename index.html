@@ -26,6 +26,7 @@
 .tile .n{font-size:22px;font-weight:700;line-height:1.15}
 .tile.main .n{font-size:34px;color:var(--grn)}
 .tile .hint{font-size:11px}
+#p0{color:var(--grn)}
 .up{color:var(--grn)}.down{color:var(--red)}
 .card{border:1px solid var(--bd);border-radius:12px;padding:8px 12px;background:var(--cd)}
 .ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:2px}
@@ -35,6 +36,9 @@ canvas{width:100%;display:block}
 .legend{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 0}
 .chip{font-size:11px;border:1px solid var(--bd);border-radius:99px;padding:1px 8px;color:var(--mut)}
 .chip i{display:inline-block;width:12px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:700px){.pair{grid-template-columns:1fr}}
+.sl.sub{margin-top:0;padding-left:10px;border-left:2px solid var(--bd)}
 .r1,.r2{display:grid;gap:0 16px}
 .r2{grid-template-columns:1fr 1fr}
 .sl{margin:5px 0;min-width:0}
@@ -88,7 +92,7 @@ code{background:color-mix(in srgb,var(--fg) 10%,transparent);padding:1px 5px;bor
    <div class="legend">
     <span class="chip"><i style="color:var(--red)"></i>ASI arrival</span>
     <span class="chip"><i style="color:var(--blue)"></i>alignment solved</span>
-    <span class="chip"><i style="color:var(--blue);border-top-style:dotted"></i>alignment done by then (CDF)</span>
+    <span class="chip"><i style="color:var(--grn);border-top-style:dotted"></i>alignment done by then (CDF)</span>
     <span class="chip pz" hidden>faint = no pause</span>
     <span class="chip pz" hidden>grey band = pause</span>
    </div>
@@ -99,8 +103,7 @@ code{background:color-mix(in srgb,var(--fg) 10%,transparent);padding:1px 5px;bor
   </div>
  </div>
  <div class="col">
-  <div class="card" id="g_asi"></div>
-  <div class="card" id="g_ali"></div>
+  <div class="pair"><div class="card" id="g_asi"></div><div class="card" id="g_ali"></div></div>
   <div class="card" id="g_pause"></div>
  </div>
 </div>
@@ -211,20 +214,20 @@ const PRESETS={
 
 const $=id=>document.getElementById(id);
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const fmtV=(s,x)=>s[6]=='u'?'± '+x+' y':s[6]=='wl'?x+'% political & human':s[6]=='%'?x+'%':s[6]=='+%'?(x>0?'+':'')+x+'%':s[6]=='y'?x+' yrs':x;
+const fmtV=(s,x)=>s[6]=='u'?'± '+x+' y':s[6]=='wl'?x+'% pol. & human':s[6]=='%'?x+'%':s[6]=='+%'?(x>0?'+':'')+x+'%':s[6]=='y'?x+' yrs':x;
 
 // build sliders
 const S=id=>SL.find(s=>s[0]==id);
-const mk=(s,el)=>{const d=document.createElement('div');d.className='sl';
+const mk=(s,el)=>{const d=document.createElement('div');d.className='sl'+(s[6]=='u'?' sub':'');
  d.innerHTML='<div class="top"><label for="'+s[0]+'" title="'+s[7].replace(/"/g,'&quot;')+'">'+(s[9]||s[1])+'</label><b id="'+s[0]+'_v"></b></div>'+
   '<input type="range" id="'+s[0]+'" min="'+s[2]+'" max="'+s[3]+'" step="'+s[4]+'" value="'+s[5]+'">'+
   '<div class="h">'+s[7]+'</div>';
  el.appendChild(d)};
 const row=(ids,el)=>{const d=document.createElement('div');d.className='r'+ids.length;ids.forEach(id=>mk(S(id),d));el.appendChild(d)};
 $('g_asi').innerHTML='<div class="ch"><h4>🔴 ASI</h4><span class="rd" id="da_r"></span></div>';
-row(['wa'],$('g_asi'));row(['da','rs'],$('g_asi'));row(['ga','rs2'],$('g_asi'));
+['wa','da','rs','ga','rs2'].forEach(id=>row([id],$('g_asi')));
 $('g_ali').innerHTML='<div class="ch"><h4>🔵 Alignment</h4><span class="rd" id="dc_r"></span></div>';
-row(['wl'],$('g_ali'));row(['dc','bs'],$('g_ali'));row(['gp','bs2'],$('g_ali'));
+['wl','dc','bs','gp','bs2'].forEach(id=>row([id],$('g_ali')));
 $('g_pause').innerHTML='<div class="ch"><label class="tog"><input type="checkbox" id="pon"> ⏸ Simulate a pause</label><span class="hint">see how a pause changes the odds</span></div><div id="pbody" hidden><div class="pgrid"><div id="pt"><h4>Pause timing</h4></div><div id="pi"><h4>Pause impact on difficulty of…</h4></div></div></div>';
 row(['ps'],$('pt'));row(['pl'],$('pt'));row(['ri','ro'],$('pt'));
 row(['sa'],$('pi'));row(['st'],$('pi'));row(['sh'],$('pi'));
@@ -246,7 +249,7 @@ function drawMain(cv,W,H,dpr,pal,m,v){
  g.globalAlpha=1;
  if(v.pon&&v.pl>0){g.fillStyle='rgba(128,128,128,.2)';g.fillRect(X(v.ps+v.ri/2),T,Math.max(0,X(v.ps+v.pl+v.ro/2)-X(v.ps+v.ri/2)),B-T)}
  const line=(f,col,w,dash,ym)=>{g.beginPath();cut(f).forEach((a,i)=>{const x=X(ys[i]),yy=ym(a);i?g.lineTo(x,yy):g.moveTo(x,yy)});g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash);g.lineJoin='round';g.stroke();g.setLineDash([])};
- line(m.Fc,'#4a9eff',1.5,[2,4],a=>B-a*(B-T)*.95);
+ line(m.Fc,'#6fd08c',1.5,[2,4],a=>B-a*(B-T)*.95);
  if(v.pon&&v.pl>0){line(m.fa0,'rgba(255,107,107,.35)',1.5,[4,3],Yv);line(m.fc0,'rgba(74,158,255,.35)',1.5,[4,3],Yv)}
  line(m.fc,'#4a9eff',2.5,[],Yv);line(m.fa,'#ff6b6b',2.5,[],Yv);
 }
