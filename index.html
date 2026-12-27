@@ -179,9 +179,9 @@ const SL=[
  ['pl','Pause length (years)',1,40,1,10,'y','Years from the start until the pause is lifted. The fade-in happens inside this window, the fade-out right after it.','pause'],
  ['ri','Fade in (years)',0,10,.5,2,'y','How long the pause takes to reach full strength. 0 = instant.','pause'],
  ['ro','Fade out (years)',0,10,.5,2,'y','How long it takes to wind down after the pause ends. 0 = instant.','pause'],
- ['sa','Impact on difficulty of ASI',-75,300,5,150,'+%','+100% = ASI work becomes twice as hard while paused (half speed). Never reaches zero, so leaks still happen. Negative = the pause speeds it up (-50% = twice as fast).','pause'],
- ['st','Impact on difficulty of technical alignment',-75,300,5,40,'+%','Same scale, for technical alignment research (loses frontier models, talent, funding...). Negative = more time to catch up speeds it up.','pause'],
- ['sh','Impact on difficulty of political & human alignment',-75,300,5,40,'+%','Same scale, for the political and human side (coordination, values). A pause might slow it (attention moves elsewhere) or speed it up (more time to negotiate).','pause'],
+ ['sa','Impact on difficulty of ASI',-75,300,1,150,'+%','+100% = ASI work becomes twice as hard while paused (half speed). Never reaches zero, so leaks still happen. Negative = the pause speeds it up (-50% = twice as fast).','pause'],
+ ['st','Impact on difficulty of technical alignment',-75,300,1,40,'+%','Same scale, for technical alignment research (loses frontier models, talent, funding...). Negative = more time to catch up speeds it up.','pause'],
+ ['sh','Impact on difficulty of political & human alignment',-75,300,1,40,'+%','Same scale, for the political and human side (coordination, values). A pause might slow it (attention moves elsewhere) or speed it up (more time to negotiate).','pause'],
 ];
 const GROUPS={asi:'🔴 ASI',ali:'🔵 Alignment'};
 const DEF={};SL.forEach(s=>DEF[s[0]]=s[5]);DEF.vend=2060;DEF.pon=0;
@@ -190,6 +190,7 @@ const PRESETS={
  'Pause helps (ASI is easy to stop, alignment is not)':{pon:1,sa:200,st:30,sh:30,pl:10},
  'Pause hurts (it slows alignment more than ASI)':{pon:1,sa:100,st:200,sh:200,pl:10},
  'Pause buys time for political alignment':{pon:1,sa:150,st:60,sh:-40,wl:70,pl:10},
+ 'Short timelines, mostly political alignment':{pon:1,da:16,rs:5,dc:34,wl:74,gp:37,bs:30,ps:2028,pl:11,sa:122,st:76,sh:76,ri:.5,ro:.5},
  'Leaky pause, short timelines':{pon:1,da:20,sa:60,st:40,sh:40,pl:5},
  'Alignment is mostly political':{wl:85,gp:30},
 };
