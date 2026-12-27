@@ -15,6 +15,7 @@ pbloom = sum over years t of  P(ASI arrives in t) x F(t)
 `F(t)` is the chance alignment is already done by year `t` (the CDF of the alignment curve).
 
 - **Difficulty sets timing.** Difficulty 0-100 maps to `2 x 40^(d/100)` years of normal-pace work.
+- **ASI is bimodal too.** Today's paradigm is enough (default, most of the weight), or a new paradigm is needed and ASI comes later.
 - **Alignment is bimodal.** An early technical crest plus a later crest that also needs political and human agreement (deployment time goes in the extra years). If you think alignment may come by default, lower the technical difficulty.
 - **A pause is a slower clock, not a wall.** During the pause, progress runs at `1 / (1 + impact)` of normal speed, separately for ASI and alignment. It never reaches zero, so leaks still happen.
 - **Result:** a pause helps only if it makes ASI harder more than it makes alignment harder. Other settings change how much.

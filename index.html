@@ -9,45 +9,52 @@
 <style>
 .w{--fg:var(--foreground,#e7e9ee);--mut:var(--muted-foreground,#9aa0ad);--acc:var(--accent,#8b9dff);--bd:var(--border,#2a2f3a);--cd:var(--card,#151922);
  --red:#ff6b6b;--blue:#4a9eff;--grn:#6fd08c;
- font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg);max-width:1000px;margin:0 auto;padding:4px}
+ font:13px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg);max-width:1560px;margin:0 auto;padding:6px 10px}
 .w *{box-sizing:border-box}
-.hero{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:10px;margin-bottom:10px}
-@media(max-width:700px){.hero{grid-template-columns:1fr}}
-.tile{border:1px solid var(--bd);border-radius:14px;padding:12px 16px;background:var(--cd)}
-.tile.main{background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 18%,var(--cd)),var(--cd))}
-.tile small{display:block;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
-.tile .n{font-size:30px;font-weight:700;line-height:1.15}
-.tile.main .n{font-size:44px;color:var(--grn)}
+[hidden]{display:none!important}
+.topbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.topbar .ttl{font-weight:700;font-size:15px;margin-right:4px}
+.topbar .sp{flex:1}
+.topbar a{color:var(--mut)}
+.main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:10px;align-items:start}
+@media(max-width:1000px){.main{grid-template-columns:1fr}}
+.col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.hero{display:flex;gap:8px}
+.tile{flex:1;border:1px solid var(--bd);border-radius:12px;padding:7px 12px;background:var(--cd)}
+.tile.main{flex:1.5;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 18%,var(--cd)),var(--cd))}
+.tile small{display:block;color:var(--mut);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em}
+.tile .n{font-size:22px;font-weight:700;line-height:1.15}
+.tile.main .n{font-size:34px;color:var(--grn)}
+.tile .hint{font-size:11px}
 .up{color:var(--grn)}.down{color:var(--red)}
-.card{border:1px solid var(--bd);border-radius:14px;padding:12px 16px;margin:10px 0;background:var(--cd)}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media(max-width:760px){.cols{grid-template-columns:1fr}}
-.cols .card{margin:0}
-.hero.one{grid-template-columns:1fr}
-.tog{display:flex;gap:12px;align-items:center;font-size:16px;font-weight:600;cursor:pointer}
-.tog input{width:20px;height:20px;accent-color:var(--acc);margin:0}
-.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;margin-top:6px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
-.pgrid h4{margin-top:4px}
-@media(max-width:760px){.pgrid{grid-template-columns:1fr}}
-h4{margin:2px 0 8px;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em}
-h4.sub{margin-top:14px}
+.card{border:1px solid var(--bd);border-radius:12px;padding:8px 12px;background:var(--cd)}
+.ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:2px}
+h4{margin:0 0 2px;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em}
+.rd{font-size:11.5px;color:var(--acc)}
 canvas{width:100%;display:block}
-.legend{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 0}
-.chip{font-size:12px;border:1px solid var(--bd);border-radius:99px;padding:2px 10px;color:var(--mut)}
-.chip i{display:inline-block;width:14px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
-.sl{margin:9px 0}
-.sl .top{display:flex;justify-content:space-between;gap:8px}
-.sl label{font-weight:550}
-.sl b{color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap}
-.sl input[type=range]{width:100%;accent-color:var(--acc);margin:3px 0 0}
+.legend{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 0}
+.chip{font-size:11px;border:1px solid var(--bd);border-radius:99px;padding:1px 8px;color:var(--mut)}
+.chip i{display:inline-block;width:12px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
+.r1,.r2{display:grid;gap:0 16px}
+.r2{grid-template-columns:1fr 1fr}
+.sl{margin:5px 0;min-width:0}
+.sl .top{display:flex;justify-content:space-between;gap:6px;align-items:baseline}
+.sl label{font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:help}
+.sl b{color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap;font-size:12.5px}
+.sl input[type=range]{width:100%;accent-color:var(--acc);margin:1px 0 0;height:16px;display:block}
+.sl .h{display:none;font-size:11.5px;color:var(--mut)}
+.help .sl .h{display:block}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;margin-top:4px}
+@media(max-width:700px){.pgrid{grid-template-columns:1fr}}
+.tog{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600;cursor:pointer}
+.tog input{width:17px;height:17px;accent-color:var(--acc);margin:0}
 .hint{font-size:12px;color:var(--mut)}
 .bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-button,select{font:inherit;color:var(--fg);background:transparent;border:1px solid var(--bd);border-radius:9px;padding:5px 11px;cursor:pointer}
+button,select{font:inherit;color:var(--fg);background:transparent;border:1px solid var(--bd);border-radius:9px;padding:3px 10px;cursor:pointer}
 button:hover,select:hover{border-color:var(--acc)}
 button.pri{background:var(--acc);color:#0b0d12;border-color:var(--acc);font-weight:600}
 select option{color:#111}
-input[type=text]{font:inherit;color:var(--fg);background:transparent;border:1px solid var(--bd);border-radius:9px;padding:5px 10px;min-width:0}
+input[type=text]{font:inherit;color:var(--fg);background:transparent;border:1px solid var(--bd);border-radius:9px;padding:4px 10px;min-width:0}
 table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
 th,td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--bd);font-variant-numeric:tabular-nums}
 th{color:var(--mut);font-weight:500}
@@ -60,45 +67,45 @@ code{background:color-mix(in srgb,var(--fg) 10%,transparent);padding:1px 5px;bor
 </style></head><body>
 <div class="w" id="app">
 
-<div class="hero one" id="hero">
- <div class="tile main"><small id="plab">pbloom</small><div class="n" id="p">–</div><div class="hint" id="note"></div></div>
- <div class="tile" id="t0" hidden><small>without any pause</small><div class="n" id="p0">–</div></div>
- <div class="tile" id="td" hidden><small>pause effect</small><div class="n" id="pd">–</div><div class="hint" id="pv"></div></div>
+<div class="topbar"><span class="ttl">pbloom explorer</span>
+ <span class="hint">Start from</span><select id="preset"></select><button id="reset">Reset</button>
+ <span class="sp"></span>
+ <label class="hint" style="cursor:pointer"><input type="checkbox" id="help"> Show explanations</label>
+ <a class="hint" href="#more">Save, export &amp; how it works ↓</a>
 </div>
 
-<div class="card">
- <div class="bar" style="justify-content:space-between">
-  <h4 style="margin:0">When do ASI and alignment arrive?</h4>
-  <span class="bar"><span class="hint">chart shows until</span>
-   <select id="vend"><option>2050</option><option selected>2060</option><option>2080</option><option>2100</option></select></span>
+<div class="main">
+ <div class="col">
+  <div class="hero" id="hero">
+   <div class="tile main"><small id="plab">pbloom</small><div class="n" id="p">–</div><div class="hint" id="note"></div></div>
+   <div class="tile" id="t0" hidden><small>without any pause</small><div class="n" id="p0">–</div></div>
+   <div class="tile" id="td" hidden><small>pause effect</small><div class="n" id="pd">–</div><div class="hint" id="pv"></div></div>
+  </div>
+  <div class="card">
+   <div class="ch"><h4>When do ASI and alignment arrive?</h4>
+    <span class="bar"><span class="hint">chart until</span><select id="vend"><option>2050</option><option selected>2060</option><option>2080</option><option>2100</option></select></span></div>
+   <canvas id="c" style="height:215px"></canvas>
+   <div class="legend">
+    <span class="chip"><i style="color:var(--red)"></i>ASI arrival</span>
+    <span class="chip"><i style="color:var(--blue)"></i>alignment solved</span>
+    <span class="chip"><i style="color:var(--blue);border-top-style:dotted"></i>alignment done by then (CDF)</span>
+    <span class="chip pz" hidden>faint = no pause</span>
+    <span class="chip pz" hidden>grey band = pause</span>
+   </div>
+  </div>
+  <div class="card" id="sweepcard" hidden>
+   <div class="ch"><h4>Does a longer pause help? (other sliders fixed)</h4><span class="hint">above the dashed line = helps, below = hurts, dot = now</span></div>
+   <canvas id="s" style="height:105px"></canvas>
+  </div>
  </div>
- <canvas id="c" style="height:260px"></canvas>
- <div class="legend">
-  <span class="chip"><i style="color:var(--red)"></i>ASI arrival</span>
-  <span class="chip"><i style="color:var(--blue)"></i>alignment solved</span>
-  <span class="chip"><i style="color:var(--blue);border-top-style:dotted"></i>chance alignment is done by then (CDF)</span>
-  <span class="chip pz" hidden>faint = no-pause version</span>
-  <span class="chip pz" hidden>grey band = pause</span>
+ <div class="col">
+  <div class="card" id="g_asi"></div>
+  <div class="card" id="g_ali"></div>
+  <div class="card" id="g_pause"></div>
  </div>
 </div>
 
-<div class="bar" style="margin:8px 0"><span class="hint">Start from a scenario:</span>
- <select id="preset"></select>
- <button id="reset">Reset</button></div>
-
-<div class="cols">
- <div class="card" id="g_asi"></div>
- <div class="card" id="g_ali"></div>
-</div>
-<div class="card" id="g_pause" style="margin-top:10px"></div>
-
-<div class="card" id="sweepcard" hidden>
- <h4>Does a longer pause help? (all other sliders fixed)</h4>
- <canvas id="s" style="height:160px"></canvas>
- <div class="hint">Above the dashed line = the pause helps. Below it = the pause hurts. Dot = your current pause length.</div>
-</div>
-
-<div class="card">
+<div class="card" id="more" style="margin-top:8px">
  <h4>Save &amp; share</h4>
  <div class="bar">
   <input type="text" id="sname" placeholder="Name this scenario" style="flex:1;min-width:160px">
@@ -124,8 +131,8 @@ code{background:color-mix(in srgb,var(--fg) 10%,transparent);padding:1px 5px;bor
  <p><code>pbloom = Σ over years t of  P(ASI arrives in t) × F(t)</code><br>
  where <code>F(t)</code> is the chance alignment is already done by year <code>t</code> (the CDF, i.e. the running total of the blue curve).</p>
  <ul>
-  <li><b>Difficulty → timing.</b> Difficulty d (0 to 100) means <code>2 × 40^(d/100)</code> years of normal-pace work: about 2 years at 0, 13 at 50, 80 at 100. The curve is a bell centred there, with the uncertainty slider as its width.</li>
-  <li><b>Alignment has two crests</b> (a bimodal curve): an early technical one, and a later one that also needs political and human agreement. The weight between them and the delay of the later one are sliders. Deployment time goes into the extra years of the later crest. If you think alignment may turn out fine by default, lower the technical difficulty.</li>
+  <li><b>Difficulty → timing.</b> Difficulty d (0 to 100) means <code>2 × 40^(d/100)</code> years of normal-pace work: about 2 years at 0, 13 at 50, 80 at 100. Each crest is a bell centred there, and its uncertainty slider is the width.</li>
+  <li><b>Both ASI and alignment have two crests</b> (bimodal curves). ASI: today's paradigm is enough, or a new paradigm is needed (later, by the extra years). Alignment: a technical crest, or a later one that also needs political and human agreement (deployment time goes into its extra years). The "what do we need" sliders set the weight between the two crests. If you think alignment may turn out fine by default, lower the technical difficulty.</li>
   <li><b>Pause = changed clock.</b> ASI, technical alignment and political &amp; human alignment each get their own impact. During the pause that clock runs at <code>1 / (1 + impact)</code> of normal speed: +100% = half speed, 0% = unaffected, -50% = twice as fast. Slowing never reaches zero, so leaks, rogue deployments and defectors still make progress. The pause fades in and out over separate fade-in and fade-out times.</li>
   <li><b>Probability beyond 2100.</b> If a pause pushes some ASI mass past 2100, it is credited with the chance alignment is done by 2100. Alignment mass beyond 2100 counts as "not done".</li>
   <li><b>Not modelled:</b> correlation between capabilities and alignment progress, partial credit for late alignment, multiple actors, pauses that end early or restart.</li>
@@ -155,11 +162,12 @@ function warp(f0,impact,t0,d,ri,ro){
 }
 // pbloom = sum_t P(ASI at t) * F(t); ASI still pending at the horizon is credited with F(horizon)
 function pb(A,C){let s=0;for(let i=0;i<N;i++)s+=A.f[i]*C.F[i];return s+A.left*C.F[N-1]}
-function crests(v){const a=Y0+work(v.da),e=Y0+work(v.dc);return {a,e,l:e+v.gp}}
+function crests(v){const a=Y0+work(v.da),e=Y0+work(v.dc);return {a,a2:a+v.ga,e,l:e+v.gp}}
+const mix=(x,y,k)=>x.map((p,i)=>(1-k)*p+k*y[i]);
 function model(v,pl){
- const w=v.wl/100,c=crests(v);
- const fa0=gauss(c.a,v.rs),g1=gauss(c.e,v.bs),g2=gauss(c.l,v.bs*1.5);
- const fc0=g1.map((x,i)=>(1-w)*x+w*g2[i]);
+ const w=v.wl/100,wa=v.wa/100,c=crests(v);
+ const fa0=mix(gauss(c.a,v.rs),gauss(c.a2,v.rs2),wa);
+ const g1=gauss(c.e,v.bs),g2=gauss(c.l,v.bs2),fc0=mix(g1,g2,w);
  const A0={f:fa0,F:cdf(fa0),left:0},C0={f:fc0,F:cdf(fc0),left:0};
  const A=warp(fa0,v.sa/100,v.ps,pl,v.ri,v.ro);
  // each alignment crest has its own pause impact; mix after warping (warping is linear)
@@ -171,53 +179,59 @@ function model(v,pl){
 
 /* ---- slider definitions: [id,label,min,max,step,default,unit,hint,group] ---- */
 const SL=[
- ['da','Difficulty of ASI',0,100,1,40,'','How much normal-pace work ASI needs. 0 = trivial, 100 = extremely hard. Your beliefs about how easy ASI is go here.','asi'],
- ['rs','Uncertainty (± years)',1,25,1,6,'y','How spread out your guess is. Small = confident, large = "could be much sooner or later".','asi'],
+ ['wa','Chance ASI needs a new paradigm',0,100,1,15,'%','0% = today\'s paradigm (scaling what we already have) is enough to reach ASI. 100% = it needs a research breakthrough, so it arrives later.','asi'],
+ ['da','Difficulty of ASI (today\'s paradigm)',0,100,1,40,'','How much normal-pace work ASI needs with today\'s paradigm. 0 = trivial, 100 = extremely hard. Your beliefs about how easy ASI is go here.','asi','Difficulty of ASI'],
+ ['rs','Uncertainty of that crest (± years)',1,25,1,6,'u','How spread out your guess is. Small = confident, large = "could be much sooner or later".','asi','Uncertainty'],
+ ['ga','Extra years if a new paradigm is needed',0,60,1,15,'y','How many years later the new-paradigm crest sits.','asi','Extra years: new paradigm'],
+ ['rs2','Uncertainty of the new-paradigm crest (± years)',1,40,1,8,'u','Width of the new-paradigm crest.','asi','Uncertainty'],
  ['wl','What "alignment" do we need?',0,100,1,40,'wl','0% = the technical crest is enough. 100% = we also need the political & human crest. Your belief about how much of the problem is coordination, not engineering.','ali'],
  ['dc','Difficulty of technical alignment',0,100,1,45,'','Same 0-100 scale as ASI. If you think alignment might turn out fine by default (models end up aligned without much effort), lower this.','ali'],
- ['gp','Extra years for political & human alignment',0,60,1,20,'y','How many years after the technical crest the political & human crest sits (agreeing on values, coordination). Include deployment time here too.','ali'],
- ['bs','Uncertainty (± years)',1,30,1,8,'y','Width of the alignment crests.','ali'],
+ ['bs','Uncertainty of technical crest (± years)',1,30,1,8,'u','Width of the technical alignment crest.','ali','Uncertainty'],
+ ['gp','Extra years for political & human alignment',0,60,1,20,'y','How many years after the technical crest the political & human crest sits (agreeing on values, coordination). Include deployment time here too.','ali','Extra years: political & human'],
+ ['bs2','Uncertainty of political & human crest (± years)',1,45,1,12,'u','Width of the political & human crest.','ali','Uncertainty'],
  ['ps','Pause starts',2026,2060,1,2028,'','Year the pause begins.','pause'],
  ['pl','Pause length (years)',1,40,1,10,'y','Years from the start until the pause is lifted. The fade-in happens inside this window, the fade-out right after it.','pause'],
- ['ri','Fade in',0,10,.5,2,'y','0 = instant.','pause'],
- ['ro','Fade out',0,10,.5,2,'y','0 = instant.','pause'],
- ['sa','Impact on difficulty of ASI',-75,300,1,150,'+%','+100% = ASI work becomes twice as hard while paused (half speed). Never reaches zero, so leaks still happen. Negative = the pause speeds it up (-50% = twice as fast).','pause'],
- ['st','Impact on difficulty of technical alignment',-75,300,1,40,'+%','Same scale, for technical alignment research (loses frontier models, talent, funding...). Negative = more time to catch up speeds it up.','pause'],
- ['sh','Impact on difficulty of political & human alignment',-75,300,1,40,'+%','Same scale, for the political and human side (coordination, values). A pause might slow it (attention moves elsewhere) or speed it up (more time to negotiate).','pause'],
+ ['ri','Fade in',0,10,.5,2,'y','Years the pause takes to reach full strength. 0 = instant.','pause'],
+ ['ro','Fade out',0,10,.5,2,'y','Years it takes to wind down after the pause ends. 0 = instant.','pause'],
+ ['sa','Impact on difficulty of ASI',-75,300,1,150,'+%','+100% = ASI work becomes twice as hard while paused (half speed). Never reaches zero, so leaks still happen. Negative = the pause speeds it up (-50% = twice as fast).','pause','ASI'],
+ ['st','Impact on difficulty of technical alignment',-75,300,1,40,'+%','Same scale, for technical alignment research (loses frontier models, talent, funding...). Negative = more time to catch up speeds it up.','pause','Technical alignment'],
+ ['sh','Impact on difficulty of political & human alignment',-75,300,1,40,'+%','Same scale, for the political and human side (coordination, values). A pause might slow it (attention moves elsewhere) or speed it up (more time to negotiate).','pause','Political & human alignment'],
 ];
-const GROUPS={asi:'🔴 ASI',ali:'🔵 Alignment'};
 const DEF={};SL.forEach(s=>DEF[s[0]]=s[5]);DEF.vend=2060;DEF.pon=0;
 const PRESETS={
  'Default (no pause)':{},
  'Pause helps (ASI is easy to stop, alignment is not)':{pon:1,sa:200,st:30,sh:30,pl:10},
  'Pause hurts (it slows alignment more than ASI)':{pon:1,sa:100,st:200,sh:200,pl:10},
  'Pause buys time for political alignment':{pon:1,sa:150,st:60,sh:-40,wl:70,pl:10},
- 'Short timelines, mostly political alignment':{pon:1,da:16,rs:5,dc:34,wl:74,gp:37,bs:30,ps:2028,pl:11,sa:122,st:76,sh:76,ri:.5,ro:.5},
+ 'ASI needs a new paradigm (later timelines)':{wa:85,ga:20},
+ 'Short timelines, mostly political alignment':{pon:1,wa:0,da:16,rs:5,dc:34,wl:74,gp:37,bs:30,bs2:45,ps:2028,pl:11,sa:122,st:76,sh:76,ri:.5,ro:.5},
  'Leaky pause, short timelines':{pon:1,da:20,sa:60,st:40,sh:40,pl:5},
  'Alignment is mostly political':{wl:85,gp:30},
 };
 
 const $=id=>document.getElementById(id);
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const fmtV=(s,x)=>s[6]=='wl'?x+'% political & human':s[6]=='%'?x+'%':s[6]=='+%'?(x>0?'+':'')+x+'%':s[6]=='y'?x+' yrs':x;
+const fmtV=(s,x)=>s[6]=='u'?'± '+x+' y':s[6]=='wl'?x+'% political & human':s[6]=='%'?x+'%':s[6]=='+%'?(x>0?'+':'')+x+'%':s[6]=='y'?x+' yrs':x;
 
 // build sliders
+const S=id=>SL.find(s=>s[0]==id);
 const mk=(s,el)=>{const d=document.createElement('div');d.className='sl';
- d.innerHTML='<div class="top"><label for="'+s[0]+'">'+s[1]+'</label><b id="'+s[0]+'_v"></b></div>'+
+ d.innerHTML='<div class="top"><label for="'+s[0]+'" title="'+s[7].replace(/"/g,'&quot;')+'">'+(s[9]||s[1])+'</label><b id="'+s[0]+'_v"></b></div>'+
   '<input type="range" id="'+s[0]+'" min="'+s[2]+'" max="'+s[3]+'" step="'+s[4]+'" value="'+s[5]+'">'+
-  '<div class="hint">'+s[7]+'</div>'+(s[0]=='da'||s[0]=='dc'?'<div class="hint" id="'+s[0]+'_r" style="color:var(--acc)"></div>':'');
+  '<div class="h">'+s[7]+'</div>';
  el.appendChild(d)};
-Object.keys(GROUPS).forEach(g=>{const el=$('g_'+g);el.innerHTML='<h4>'+GROUPS[g]+'</h4>';SL.filter(s=>s[8]==g).forEach(s=>mk(s,el))});
-$('g_pause').innerHTML='<label class="tog"><input type="checkbox" id="pon"> ⏸ Simulate a pause</label><div class="hint" style="margin-top:4px">Switch on to see how a pause on ASI development changes the odds.</div><div id="pbody" hidden><div class="pgrid"></div></div>';
-{const pg=$('g_pause').querySelector('.pgrid'),L=document.createElement('div'),Rr=document.createElement('div'),two=document.createElement('div');
- L.innerHTML='<h4>Pause timing</h4>';Rr.innerHTML='<h4>Pause impact</h4>';two.className='two';pg.append(L,Rr);
- const S=id=>SL.find(s=>s[0]==id);
- mk(S('ps'),L);mk(S('pl'),L);L.appendChild(two);mk(S('ri'),two);mk(S('ro'),two);
- ['sa','st','sh'].forEach(id=>mk(S(id),Rr));}
+const row=(ids,el)=>{const d=document.createElement('div');d.className='r'+ids.length;ids.forEach(id=>mk(S(id),d));el.appendChild(d)};
+$('g_asi').innerHTML='<div class="ch"><h4>🔴 ASI</h4><span class="rd" id="da_r"></span></div>';
+row(['wa'],$('g_asi'));row(['da','rs'],$('g_asi'));row(['ga','rs2'],$('g_asi'));
+$('g_ali').innerHTML='<div class="ch"><h4>🔵 Alignment</h4><span class="rd" id="dc_r"></span></div>';
+row(['wl'],$('g_ali'));row(['dc','bs'],$('g_ali'));row(['gp','bs2'],$('g_ali'));
+$('g_pause').innerHTML='<div class="ch"><label class="tog"><input type="checkbox" id="pon"> ⏸ Simulate a pause</label><span class="hint">see how a pause changes the odds</span></div><div id="pbody" hidden><div class="pgrid"><div id="pt"><h4>Pause timing</h4></div><div id="pi"><h4>Pause impact on difficulty of…</h4></div></div></div>';
+row(['ps'],$('pt'));row(['pl'],$('pt'));row(['ri','ro'],$('pt'));
+row(['sa'],$('pi'));row(['st'],$('pi'));row(['sh'],$('pi'));
 $('preset').innerHTML=Object.keys(PRESETS).map(k=>'<option>'+k+'</option>').join('');
 
 const getV=()=>{const v={};SL.forEach(s=>v[s[0]]=+$(s[0]).value);v.vend=+$('vend').value;v.pon=$('pon').checked?1:0;return v};
-const setV=o=>{SL.forEach(s=>{if(o[s[0]]!==undefined)$(s[0]).value=o[s[0]]});if(o.vend)$('vend').value=o.vend;if(o.pon!==undefined)$('pon').checked=!!o.pon};
+const setV=o=>{SL.forEach(s=>{$(s[0]).value=o[s[0]]!==undefined?o[s[0]]:DEF[s[0]]});if(o.vend)$('vend').value=o.vend;if(o.pon!==undefined)$('pon').checked=!!o.pon};
 const toast=t=>{const e=$('toast');e.textContent=t;e.className='on';clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='',2200)};
 
 /* ================= DRAWING ================= */
@@ -228,7 +242,7 @@ function drawMain(cv,W,H,dpr,pal,m,v){
  const NV=Math.round((YV-Y0)/dt)+1,cut=a=>a.slice(0,NV);
  const mx=Math.max(...cut(m.fa),...cut(m.fa0),...cut(m.fc),...cut(m.fc0)),Yv=f=>B-(f/mx)*(B-T)*.95;
  g.font='11px system-ui,sans-serif';
- for(let y=2030;y<=YV;y+=10){g.strokeStyle=pal.fg;g.globalAlpha=.08;g.beginPath();g.moveTo(X(y),T);g.lineTo(X(y),B);g.stroke();g.globalAlpha=.6;g.fillStyle=pal.fg;g.fillText(y,X(y)-12,H-9)}
+ for(let y=2030;y<=YV;y+=10){g.strokeStyle=pal.fg;g.globalAlpha=.08;g.beginPath();g.moveTo(X(y),T);g.lineTo(X(y),B);g.stroke();g.globalAlpha=.6;g.fillStyle=pal.fg;g.fillText(y,Math.min(X(y)-12,W-30),H-9)}
  g.globalAlpha=1;
  if(v.pon&&v.pl>0){g.fillStyle='rgba(128,128,128,.2)';g.fillRect(X(v.ps+v.ri/2),T,Math.max(0,X(v.ps+v.pl+v.ro/2)-X(v.ps+v.ri/2)),B-T)}
  const line=(f,col,w,dash,ym)=>{g.beginPath();cut(f).forEach((a,i)=>{const x=X(ys[i]),yy=ym(a);i?g.lineTo(x,yy):g.moveTo(x,yy)});g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash);g.lineJoin='round';g.stroke();g.setLineDash([])};
@@ -255,8 +269,8 @@ function render(){
  const v=getV(),on=!!v.pon,PL=on?v.pl:0;
  SL.forEach(s=>$(s[0]+'_v').textContent=fmtV(s,v[s[0]]));
  const c=crests(v);
- $('da_r').textContent='→ ASI most likely around '+Math.round(c.a)+' without a pause';
- $('dc_r').textContent='→ technical crest ~'+Math.round(c.e)+', political & human crest ~'+Math.round(c.l);
+ $('da_r').textContent='today\'s paradigm ~'+Math.round(c.a)+' · new paradigm ~'+Math.round(c.a2);
+ $('dc_r').textContent='technical ~'+Math.round(c.e)+' · political & human ~'+Math.round(c.l);
  $('pbody').hidden=!on;$('sweepcard').hidden=!on;$('t0').hidden=!on;$('td').hidden=!on;
  document.querySelectorAll('.pz').forEach(e=>e.hidden=!on);
  $('hero').className=on?'hero':'hero one';
@@ -303,16 +317,18 @@ $('xpng').onclick=()=>{const {v,m}=render(),on=!!v.pon,W=1200,pal={fg:'#e7e9ee',
  const dd=(m.p-m.p0)*100;
  g.fillText(on?'pbloom '+(m.p*100).toFixed(1)+'%  (no pause '+(m.p0*100).toFixed(1)+'%, effect '+(dd>0?'+':'')+dd.toFixed(1)+' pts)':'pbloom '+(m.p*100).toFixed(1)+'% (no pause)',20,42);
  g.font='15px system-ui,sans-serif';g.globalAlpha=.75;
- const L=SL.filter(s=>on||s[8]!='pause').map(s=>s[1].replace(/^(What "alignment" do we need\?)$/,'Crest needed').slice(0,36)+' '+fmtV(s,v[s[0]]).replace(' political & human',' pol/human'));
+ const L=SL.filter(s=>on||s[8]!='pause').map(s=>s[1].slice(0,38)+' '+fmtV(s,v[s[0]]).replace(' political & human',' pol/human'));
  for(let i=0;i<L.length;i+=3)g.fillText(L.slice(i,i+3).join('   ·   '),20,72+i/3*20);g.globalAlpha=1;
  g.drawImage(c1,0,150);if(on)g.drawImage(c2,0,150+520+20);
  o.toBlob(b=>dl('pbloom.png','image/png',b))};
 $('preset').onchange=()=>{setV({...DEF,vend:+$('vend').value,...PRESETS[$('preset').value]});render()};
 $('reset').onclick=()=>{setV(DEF);$('preset').selectedIndex=0;render()};
-SL.forEach(s=>$(s[0]).addEventListener('input',render));$('pon').addEventListener('change',render);$('vend').addEventListener('change',render);addEventListener('resize',render);
+SL.forEach(s=>$(s[0]).addEventListener('input',render));$('pon').addEventListener('change',render);
+$('help').addEventListener('change',()=>{$('app').classList.toggle('help',$('help').checked);store.set('pbloom.help',$('help').checked)});$('vend').addEventListener('change',render);addEventListener('resize',render);
 
 /* ---- boot ---- */
 if(parent===window&&!getComputedStyle(document.documentElement).getPropertyValue('--foreground').trim()){document.body.style.cssText='margin:0;padding:16px;background:#0e1117;color:#e7e9ee'}
 let init=null;try{if(location.hash.length>1)init=JSON.parse(atob(location.hash.slice(1)))}catch(e){}
+$('help').checked=!!store.get('pbloom.help');$('app').classList.toggle('help',$('help').checked);
 setV(init||store.get('pbloom.v2')||DEF);renderScen();render();
 </script></body></html>
