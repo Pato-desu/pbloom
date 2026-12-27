@@ -17,7 +17,7 @@
 .tile.main{background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 18%,var(--cd)),var(--cd))}
 .tile small{display:block;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
 .tile .n{font-size:30px;font-weight:700;line-height:1.15}
-.tile.main .n{font-size:44px;color:var(--acc)}
+.tile.main .n{font-size:44px;color:var(--grn)}
 .up{color:var(--grn)}.down{color:var(--red)}
 .card{border:1px solid var(--bd);border-radius:14px;padding:12px 16px;margin:10px 0;background:var(--cd)}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -27,6 +27,8 @@
 .tog{display:flex;gap:12px;align-items:center;font-size:16px;font-weight:600;cursor:pointer}
 .tog input{width:20px;height:20px;accent-color:var(--acc);margin:0}
 .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;margin-top:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.pgrid h4{margin-top:4px}
 @media(max-width:760px){.pgrid{grid-template-columns:1fr}}
 h4{margin:2px 0 8px;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em}
 h4.sub{margin-top:14px}
@@ -171,14 +173,14 @@ function model(v,pl){
 const SL=[
  ['da','Difficulty of ASI',0,100,1,40,'','How much normal-pace work ASI needs. 0 = trivial, 100 = extremely hard. Your beliefs about how easy ASI is go here.','asi'],
  ['rs','Uncertainty (± years)',1,25,1,6,'y','How spread out your guess is. Small = confident, large = "could be much sooner or later".','asi'],
+ ['wl','What "alignment" do we need?',0,100,1,40,'wl','0% = the technical crest is enough. 100% = we also need the political & human crest. Your belief about how much of the problem is coordination, not engineering.','ali'],
  ['dc','Difficulty of technical alignment',0,100,1,45,'','Same 0-100 scale as ASI. If you think alignment might turn out fine by default (models end up aligned without much effort), lower this.','ali'],
  ['gp','Extra years for political & human alignment',0,60,1,20,'y','How many years after the technical crest the political & human crest sits (agreeing on values, coordination). Include deployment time here too.','ali'],
- ['wl','What do we need for bloom?',0,100,1,40,'wl','0% = the technical crest is enough. 100% = we also need the political & human crest. Your belief about how much of the problem is coordination, not engineering.','ali'],
  ['bs','Uncertainty (± years)',1,30,1,8,'y','Width of the alignment crests.','ali'],
  ['ps','Pause starts',2026,2060,1,2028,'','Year the pause begins.','pause'],
  ['pl','Pause length (years)',1,40,1,10,'y','Years from the start until the pause is lifted. The fade-in happens inside this window, the fade-out right after it.','pause'],
- ['ri','Fade in (years)',0,10,.5,2,'y','How long the pause takes to reach full strength. 0 = instant.','pause'],
- ['ro','Fade out (years)',0,10,.5,2,'y','How long it takes to wind down after the pause ends. 0 = instant.','pause'],
+ ['ri','Fade in',0,10,.5,2,'y','0 = instant.','pause'],
+ ['ro','Fade out',0,10,.5,2,'y','0 = instant.','pause'],
  ['sa','Impact on difficulty of ASI',-75,300,1,150,'+%','+100% = ASI work becomes twice as hard while paused (half speed). Never reaches zero, so leaks still happen. Negative = the pause speeds it up (-50% = twice as fast).','pause'],
  ['st','Impact on difficulty of technical alignment',-75,300,1,40,'+%','Same scale, for technical alignment research (loses frontier models, talent, funding...). Negative = more time to catch up speeds it up.','pause'],
  ['sh','Impact on difficulty of political & human alignment',-75,300,1,40,'+%','Same scale, for the political and human side (coordination, values). A pause might slow it (attention moves elsewhere) or speed it up (more time to negotiate).','pause'],
@@ -207,7 +209,11 @@ const mk=(s,el)=>{const d=document.createElement('div');d.className='sl';
  el.appendChild(d)};
 Object.keys(GROUPS).forEach(g=>{const el=$('g_'+g);el.innerHTML='<h4>'+GROUPS[g]+'</h4>';SL.filter(s=>s[8]==g).forEach(s=>mk(s,el))});
 $('g_pause').innerHTML='<label class="tog"><input type="checkbox" id="pon"> ⏸ Simulate a pause</label><div class="hint" style="margin-top:4px">Switch on to see how a pause on ASI development changes the odds.</div><div id="pbody" hidden><div class="pgrid"></div></div>';
-SL.filter(s=>s[8]=='pause').forEach(s=>mk(s,$('g_pause').querySelector('.pgrid')));
+{const pg=$('g_pause').querySelector('.pgrid'),L=document.createElement('div'),Rr=document.createElement('div'),two=document.createElement('div');
+ L.innerHTML='<h4>Pause timing</h4>';Rr.innerHTML='<h4>Pause impact</h4>';two.className='two';pg.append(L,Rr);
+ const S=id=>SL.find(s=>s[0]==id);
+ mk(S('ps'),L);mk(S('pl'),L);L.appendChild(two);mk(S('ri'),two);mk(S('ro'),two);
+ ['sa','st','sh'].forEach(id=>mk(S(id),Rr));}
 $('preset').innerHTML=Object.keys(PRESETS).map(k=>'<option>'+k+'</option>').join('');
 
 const getV=()=>{const v={};SL.forEach(s=>v[s[0]]=+$(s[0]).value);v.vend=+$('vend').value;v.pon=$('pon').checked?1:0;return v};
@@ -297,7 +303,7 @@ $('xpng').onclick=()=>{const {v,m}=render(),on=!!v.pon,W=1200,pal={fg:'#e7e9ee',
  const dd=(m.p-m.p0)*100;
  g.fillText(on?'pbloom '+(m.p*100).toFixed(1)+'%  (no pause '+(m.p0*100).toFixed(1)+'%, effect '+(dd>0?'+':'')+dd.toFixed(1)+' pts)':'pbloom '+(m.p*100).toFixed(1)+'% (no pause)',20,42);
  g.font='15px system-ui,sans-serif';g.globalAlpha=.75;
- const L=SL.filter(s=>on||s[8]!='pause').map(s=>s[1].replace(/^(What do we need for bloom\?)$/,'Crest needed').slice(0,36)+' '+fmtV(s,v[s[0]]).replace(' political & human',' pol/human'));
+ const L=SL.filter(s=>on||s[8]!='pause').map(s=>s[1].replace(/^(What "alignment" do we need\?)$/,'Crest needed').slice(0,36)+' '+fmtV(s,v[s[0]]).replace(' political & human',' pol/human'));
  for(let i=0;i<L.length;i+=3)g.fillText(L.slice(i,i+3).join('   ·   '),20,72+i/3*20);g.globalAlpha=1;
  g.drawImage(c1,0,150);if(on)g.drawImage(c2,0,150+520+20);
  o.toBlob(b=>dl('pbloom.png','image/png',b))};
