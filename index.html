@@ -20,13 +20,13 @@
 @media(max-width:1000px){.main{grid-template-columns:1fr}}
 .col{display:flex;flex-direction:column;gap:8px;min-width:0}
 .hero{display:flex;gap:8px}
-.tile{flex:1;border:1px solid var(--bd);border-radius:12px;padding:7px 12px;background:var(--cd)}
-.tile.main{flex:1.5;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 18%,var(--cd)),var(--cd))}
+.tile{flex:1;min-width:0;border:1px solid var(--bd);border-radius:12px;padding:6px 10px;background:var(--cd)}
+.tile.big{flex:1.25;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 18%,var(--cd)),var(--cd))}
 .tile small{display:block;color:var(--mut);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em}
-.tile .n{font-size:22px;font-weight:700;line-height:1.15}
-.tile.main .n{font-size:34px;color:var(--grn)}
-.tile .hint{font-size:11px}
-#p0{color:var(--grn)}
+.tile .n{font-size:20px;font-weight:700;line-height:1.15;white-space:nowrap}
+.tile.big .n{font-size:30px;color:var(--grn)}
+.tile .hint{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#p0,#pw{color:var(--grn)}
 .up{color:var(--grn)}.down{color:var(--red)}
 .card{border:1px solid var(--bd);border-radius:12px;padding:8px 12px;background:var(--cd)}
 .ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:2px}
@@ -40,7 +40,8 @@ canvas{width:100%;display:block}
 @media(max-width:700px){.pair{grid-template-columns:1fr}}
 .sl.sub{margin-top:0;padding-left:10px;border-left:2px solid var(--bd)}
 .r1,.r2{display:grid;gap:0 16px}
-.r2{grid-template-columns:1fr 1fr}
+.r2{grid-template-columns:1fr 1fr;gap:0 10px}
+.r2 .sl label,.r2 .sl b{font-size:12px}
 .sl{margin:5px 0;min-width:0}
 .sl .top{display:flex;justify-content:space-between;gap:6px;align-items:baseline}
 .sl label{font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:help}
@@ -48,7 +49,7 @@ canvas{width:100%;display:block}
 .sl input[type=range]{width:100%;accent-color:var(--acc);margin:1px 0 0;height:16px;display:block}
 .sl .h{display:none;font-size:11.5px;color:var(--mut)}
 .help .sl .h{display:block}
-.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;margin-top:4px}
+.pgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 18px;margin-top:4px}
 @media(max-width:700px){.pgrid{grid-template-columns:1fr}}
 .tog{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600;cursor:pointer}
 .ch #pqw .sl{width:300px;margin:0}
@@ -82,9 +83,10 @@ code{background:color-mix(in srgb,var(--fg) 10%,transparent);padding:1px 5px;bor
 <div class="main">
  <div class="col">
   <div class="hero" id="hero">
-   <div class="tile main"><small id="plab">pbloom</small><div class="n" id="p">–</div><div class="hint" id="note"></div></div>
-   <div class="tile" id="t0" hidden><small>without any pause</small><div class="n" id="p0">–</div></div>
-   <div class="tile" id="td" hidden><small>pause effect</small><div class="n" id="pd">–</div><div class="hint" id="pv"></div></div>
+   <div class="tile big"><small id="plab">pbloom</small><div class="n" id="p">–</div><div class="hint" id="note"></div></div>
+   <div class="tile" id="tw" hidden><small>with pause</small><div class="n" id="pw">–</div><div class="hint">if it happens</div></div>
+   <div class="tile" id="t0" hidden><small>without pause</small><div class="n" id="p0">–</div></div>
+   <div class="tile" id="td" hidden><small>effect</small><div class="n" id="pd">–</div><div class="hint" id="pv"></div></div>
   </div>
   <div class="card">
    <div class="ch"><h4>When do ASI and alignment arrive?</h4>
@@ -99,7 +101,7 @@ code{background:color-mix(in srgb,var(--fg) 10%,transparent);padding:1px 5px;bor
    </div>
   </div>
   <div class="card" id="sweepcard" hidden>
-   <div class="ch"><h4>Does a longer pause help? (other sliders fixed)</h4><span class="hint">above the dashed line = helps, below = hurts, dot = now</span></div>
+   <div class="ch"><h4>Does a longer pause help? (if it happens; other sliders fixed)</h4><span class="hint">above the dashed line = helps, below = hurts, dot = now</span></div>
    <canvas id="s" style="height:105px"></canvas>
   </div>
  </div>
@@ -138,6 +140,7 @@ code{background:color-mix(in srgb,var(--fg) 10%,transparent);padding:1px 5px;bor
   <li><b>Difficulty → timing.</b> Difficulty d (0 to 100) means <code>2 × 40^(d/100)</code> years of normal-pace work: about 2 years at 0, 13 at 50, 80 at 100. Each crest is a bell centred there, and its uncertainty slider is the width.</li>
   <li><b>Both ASI and alignment have two crests</b> (bimodal curves). ASI: today's paradigm is enough, or a new paradigm is needed (later, by the extra years). Alignment: a technical crest, or a later one that also needs political and human agreement (deployment time goes into its extra years). The "what do we need" sliders set the weight between the two crests. If you think alignment may turn out fine by default, lower the technical difficulty.</li>
   <li><b>Pause = changed clock.</b> ASI (today's paradigm), ASI (new paradigm), technical alignment and political &amp; human alignment each get their own impact. During the pause that clock runs at <code>1 / (1 + impact)</code> of normal speed: +100% = half speed, 0% = unaffected, -50% = twice as fast. Slowing never reaches zero, so leaks, rogue deployments and defectors still make progress. The pause fades in and out over separate fade-in and fade-out times. After the pause the clock returns to normal speed, so each curve is the original one shifted later by the progress lost, with the part that fell inside the pause stretched out. If the pause ends abruptly the density jumps, because the probability that did not arrive during the pause is still waiting.</li>
+  <li><b>Impact uncertainty.</b> Each impact slider has its own uncertainty (a bell-shaped spread, never below -75%). The four impacts are treated as independent, so a strong pause for ASI does not imply a strong pause for alignment. The curves are averages over weaker and stronger pauses.</li>
   <li><b>Pause uncertainty.</b> "Chance the pause happens" blends the with-pause and no-pause worlds. Start and length uncertainty average the result over a bell-shaped spread of start years and lengths (5 x 5 grid of cases).</li>
   <li><b>Probability beyond 2100.</b> If a pause pushes some ASI mass past 2100, it is credited with the chance alignment is done by 2100. Alignment mass beyond 2100 counts as "not done".</li>
   <li><b>Not modelled:</b> correlation between capabilities and alignment progress, partial credit for late alignment, multiple actors, pauses that end early or restart.</li>
@@ -158,13 +161,14 @@ const cdf=f=>{let a=0;return f.map(v=>a+=v)};
 const diff=F=>F.map((v,i)=>v-(i?F[i-1]:0));
 // 1 inside the pause, 0 outside; ri = fade-in years, ro = fade-out years
 function win(t,t0,d,ri,ro){if(d<=0)return 0;const up=ri<=0?(t>=t0?1:0):sm((t-t0)/ri),dn=ro<=0?(t>=t0+d?1:0):sm((t-t0-d)/ro);return Math.max(0,up-dn)}
-// Run a density through a changed clock: rate = 1/(1+impact*pause). impact > 0 slows, impact < 0 speeds up. Mass pushed past the horizon is kept as 'left'.
-function warp(f0,impact,t0,d,ri,ro){
- const F0=cdf(f0),at=x=>{if(x<0)return 0;const i=Math.floor(x);if(i>=N-1)return F0[N-1];return F0[i]+(F0[i+1]-F0[i])*(x-i)};
- let tau=Y0;const Fr=[];
- for(let i=0;i<N;i++){if(i>0)tau+=dt/(1+impact*win(ys[i]-dt/2,t0,d,ri,ro));Fr.push(at((tau-Y0)/dt))}
- return {f:diff(Fr),F:Fr,left:1-Fr[N-1]};
-}
+// Window array for one pause (index i = the step ending at year i).
+const winArr=(t0,d,ri,ro)=>ys.map((y,i)=>i?win(y-dt/2,t0,d,ri,ro):0);
+// Run a cumulative curve F0 through a changed clock: rate = 1/(1+impact*pause). impact > 0 slows, impact < 0 speeds up.
+function warpF(F0,impact,W){
+ let tau=Y0;const Fr=new Array(N);
+ for(let i=0;i<N;i++){if(i>0)tau+=dt/(1+impact*W[i]);const x=(tau-Y0)/dt;
+  if(x<0)Fr[i]=0;else{const k=Math.floor(x);Fr[i]=k>=N-1?F0[N-1]:F0[k]+(F0[k+1]-F0[k])*(x-k)}}
+ return Fr}
 // pbloom = sum_t P(ASI at t) * F(t); ASI still pending at the horizon is credited with F(horizon)
 function pb(A,C){let s=0;for(let i=0;i<N;i++)s+=A.f[i]*C.F[i];return s+A.left*C.F[N-1]}
 function crests(v){const a=Y0+work(v.da),e=Y0+work(v.dc);return {a,a2:a+v.ga,e,l:e+v.gp}}
@@ -177,24 +181,30 @@ function qnodes(n){const o=[];for(let i=0;i<n;i++){const p=(i+.5)/n,pp=p<.5?p:1-
 function pauseCases(v,pl,fine){
  const nd=fine?qnodes(fine):GH,A=v.pu>0?nd:[[0,1]],B=v.lu>0?nd:[[0,1]],o=[];
  A.forEach(a=>B.forEach(b=>o.push({ps:Math.max(Y0,v.ps+a[0]*v.pu),pl:Math.max(.5,pl+b[0]*v.lu),w:a[1]*b[1]})));return o}
+// impact uncertainty: bell-shaped spread around the slider value, never below -75% (4x faster)
+const impNodes=(mean,sd,nd)=>sd>0?nd.map(([z,w])=>[Math.max(-75,mean+z*sd),w]):[[mean,1]];
 function model(v,pl,fine){
- const w=v.wl/100,wa=v.wa/100,q=pl>0?v.pq/100:0,c=crests(v);
+ const w=v.wl/100,wa=v.wa/100,q=pl>0?v.pq/100:0,c=crests(v),nd=fine?qnodes(fine):GH;
  const a1=gauss(c.a,v.rs),a2=gauss(c.a2,v.rs2),g1=gauss(c.e,v.bs),g2=gauss(c.l,v.bs2);
  const fa0=mix(a1,a2,wa),fc0=mix(g1,g2,w);
  const A0={f:fa0,F:cdf(fa0),left:0},C0={f:fc0,F:cdf(fc0),left:0},p0=pb(A0,C0);
- if(pl<=0)return {fa0,fc0,fa:fa0,fc:fc0,Fc:C0.F,leftA:0,p:p0,p0};
+ if(pl<=0)return {fa0,fc0,fa:fa0,fc:fc0,Fc:C0.F,leftA:0,p:p0,pc:p0,p0};
+ const F1=cdf(a1),F2=cdf(a2),G1=cdf(g1),G2=cdf(g2);
  let fa=new Array(N).fill(0),Fc=new Array(N).fill(0),pp=0,left=0;
  pauseCases(v,pl,fine).forEach(sc=>{
-  // every ASI crest and every alignment crest has its own pause impact; mix after warping (warping is linear)
-  const X1=warp(a1,v.sa/100,sc.ps,sc.pl,v.ri,v.ro),X2=warp(a2,v.sn/100,sc.ps,sc.pl,v.ri,v.ro);
-  const AF=X1.F.map((x,i)=>(1-wa)*x+wa*X2.F[i]),A={F:AF,f:diff(AF),left:1-AF[N-1]};
-  const T=warp(g1,v.st/100,sc.ps,sc.pl,v.ri,v.ro),H=warp(g2,v.sh/100,sc.ps,sc.pl,v.ri,v.ro);
-  const CF=T.F.map((x,i)=>(1-w)*x+w*H.F[i]),C={F:CF,f:diff(CF),left:0};
+  const W=winArr(sc.ps,sc.pl,v.ri,v.ro);
+  // every crest has its own pause impact, each with its own uncertainty (all independent).
+  // Independence lets us average each side separately, because pbloom is linear in each side.
+  const avg=(F0,mean,sd)=>{const o=new Array(N).fill(0);
+   impNodes(mean,sd,nd).forEach(([m,wt])=>{const Fr=warpF(F0,m/100,W);for(let i=0;i<N;i++)o[i]+=wt*Fr[i]});return o};
+  const X1=avg(F1,v.sa,v.sau),X2=avg(F2,v.sn,v.snu),T=avg(G1,v.st,v.stu),H=avg(G2,v.sh,v.shu);
+  const AF=mix(X1,X2,wa),A={F:AF,f:diff(AF),left:1-AF[N-1]},CF=mix(T,H,w),C={F:CF,f:diff(CF),left:0};
   pp+=sc.w*pb(A,C);left+=sc.w*A.left;
   for(let i=0;i<N;i++){fa[i]+=sc.w*A.f[i];Fc[i]+=sc.w*CF[i]}});
  // chance the pause happens: blend with the no-pause world
+ const pe=q*pp+(1-q)*p0;
  fa=fa.map((x,i)=>q*x+(1-q)*fa0[i]);Fc=Fc.map((x,i)=>q*x+(1-q)*C0.F[i]);
- return {fa0,fc0,fa,fc:diff(Fc),Fc,leftA:q*left,p:q*pp+(1-q)*p0,p0};
+ return {fa0,fc0,fa,fc:diff(Fc),Fc,leftA:q*left,p:pe,pc:pp,p0};
 }
 /* ================= /MODEL ================= */
 
@@ -217,10 +227,14 @@ const SL=[
  ['lu','Uncertainty of the length (± years)',0,15,1,0,'u','Averages over shorter and longer pauses (bell-shaped spread). 0 = exactly the length above.','pause','Uncertainty'],
  ['ri','Fade in',0,10,.5,2,'y','Years the pause takes to reach full strength. 0 = instant.','pause'],
  ['ro','Fade out',0,10,.5,2,'y','Years it takes to wind down after the pause ends. 0 = instant.','pause'],
- ['sa','Impact on difficulty of ASI (today\'s paradigm)',-75,300,1,150,'+%','+100% = ASI work becomes twice as hard while paused (half speed). Never reaches zero, so leaks still happen. Negative = the pause speeds it up (-50% = twice as fast).','pause','ASI (today\'s paradigm)'],
- ['sn','Impact on difficulty of ASI (new paradigm)',-75,300,1,150,'+%','Same scale, for the new-paradigm path. A new paradigm is mostly research, so a pause on compute may bite less here (lower value), or more if the pause also covers research.','pause','ASI (new paradigm)'],
- ['st','Impact on difficulty of technical alignment',-75,300,1,40,'+%','Same scale, for technical alignment research (loses frontier models, talent, funding...). Negative = more time to catch up speeds it up.','pause','Technical alignment'],
- ['sh','Impact on difficulty of political & human alignment',-75,300,1,40,'+%','Same scale, for the political and human side (coordination, values). A pause might slow it (attention moves elsewhere) or speed it up (more time to negotiate).','pause','Political & human alignment'],
+ ['sa','Impact on difficulty of ASI (today\'s paradigm)',-75,300,1,150,'+%','+100% = ASI work becomes twice as hard while paused (half speed). Never reaches zero, so leaks still happen. Negative = the pause speeds it up (-50% = twice as fast).','pause','Today\'s paradigm'],
+ ['sau','Uncertainty of that impact (± %)',0,200,5,0,'ux','How unsure you are about this impact (bell-shaped). 0 = exactly the value above. The result averages over weaker and stronger pauses, so the curves widen and pbloom can move even if the average stays the same.','pause','Uncertainty'],
+ ['sn','Impact on difficulty of ASI (new paradigm)',-75,300,1,150,'+%','Same scale, for the new-paradigm path. A new paradigm is mostly research, so a pause on compute may bite less here (lower value), or more if the pause also covers research.','pause','New paradigm'],
+ ['snu','Uncertainty of that impact (± %)',0,200,5,0,'ux','How unsure you are about this impact (bell-shaped). 0 = exactly the value above. The result averages over weaker and stronger pauses, so the curves widen and pbloom can move even if the average stays the same.','pause','Uncertainty'],
+ ['st','Impact on difficulty of technical alignment',-75,300,1,40,'+%','Same scale, for technical alignment research (loses frontier models, talent, funding...). Negative = more time to catch up speeds it up.','pause','Technical'],
+ ['stu','Uncertainty of that impact (± %)',0,200,5,0,'ux','How unsure you are about this impact (bell-shaped). 0 = exactly the value above. The result averages over weaker and stronger pauses, so the curves widen and pbloom can move even if the average stays the same.','pause','Uncertainty'],
+ ['sh','Impact on difficulty of political & human alignment',-75,300,1,40,'+%','Same scale, for the political and human side (coordination, values). A pause might slow it (attention moves elsewhere) or speed it up (more time to negotiate).','pause','Political & human'],
+ ['shu','Uncertainty of that impact (± %)',0,200,5,0,'ux','How unsure you are about this impact (bell-shaped). 0 = exactly the value above. The result averages over weaker and stronger pauses, so the curves widen and pbloom can move even if the average stays the same.','pause','Uncertainty'],
 ];
 const DEF={};SL.forEach(s=>DEF[s[0]]=s[5]);DEF.vend=2060;DEF.pon=0;
 const PRESETS={
@@ -236,11 +250,11 @@ const PRESETS={
 
 const $=id=>document.getElementById(id);
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const fmtV=(s,x)=>s[6]=='u'?'± '+x+' y':s[6]=='wl'?x+'% pol. & human':s[6]=='%'?x+'%':s[6]=='+%'?(x>0?'+':'')+x+'%':s[6]=='y'?x+' yrs':x;
+const fmtV=(s,x)=>s[6]=='u'?'± '+x+' y':s[6]=='ux'?'± '+x+'%':s[6]=='wl'?x+'% political':s[6]=='%'?x+'%':s[6]=='+%'?(x>0?'+':'')+x+'%':s[6]=='y'?x+' yrs':x;
 
 // build sliders
 const S=id=>SL.find(s=>s[0]==id);
-const mk=(s,el)=>{const d=document.createElement('div');d.className='sl'+(s[6]=='u'?' sub':'');
+const mk=(s,el)=>{const d=document.createElement('div');d.className='sl'+(s[6]=='u'||s[6]=='ux'?' sub':'');
  d.innerHTML='<div class="top"><label for="'+s[0]+'" title="'+s[7].replace(/"/g,'&quot;')+'">'+(s[9]||s[1])+'</label><b id="'+s[0]+'_v"></b></div>'+
   '<input type="range" id="'+s[0]+'" min="'+s[2]+'" max="'+s[3]+'" step="'+s[4]+'" value="'+s[5]+'">'+
   '<div class="h">'+s[7]+'</div>';
@@ -250,10 +264,10 @@ $('g_asi').innerHTML='<div class="ch"><h4>🔴 ASI</h4><span class="rd" id="da_r
 ['wa','da','rs','ga','rs2'].forEach(id=>row([id],$('g_asi')));
 $('g_ali').innerHTML='<div class="ch"><h4>🔵 Alignment</h4><span class="rd" id="dc_r"></span></div>';
 ['wl','dc','bs','gp','bs2'].forEach(id=>row([id],$('g_ali')));
-$('g_pause').innerHTML='<div class="ch"><label class="tog"><input type="checkbox" id="pon"> ⏸ Simulate a pause</label><span class="hint" id="pqhint">see how a pause changes the odds</span><span id="pqw" hidden></span></div><div id="pbody" hidden><div class="pgrid"><div id="pt"><h4>Pause timing</h4></div><div id="pi"><h4>Pause impact on difficulty of…</h4></div></div></div>';
+$('g_pause').innerHTML='<div class="ch"><label class="tog"><input type="checkbox" id="pon"> ⏸ Simulate a pause</label><span class="hint" id="pqhint">see how a pause changes the odds</span><span id="pqw" hidden></span></div><div id="pbody" hidden><div class="pgrid"><div id="pt"><h4>Pause timing</h4></div><div id="pa"><h4>Impact on ASI difficulty</h4></div><div id="pc"><h4>Impact on alignment difficulty</h4></div></div></div>';
 mk(S('pq'),$('pqw'));
 ['ps','pu','pl','lu'].forEach(id=>row([id],$('pt')));row(['ri','ro'],$('pt'));
-['sa','sn','st','sh'].forEach(id=>row([id],$('pi')));
+['sa','sau','sn','snu'].forEach(id=>row([id],$('pa')));['st','stu','sh','shu'].forEach(id=>row([id],$('pc')));
 $('preset').innerHTML=Object.keys(PRESETS).map(k=>'<option>'+k+'</option>').join('');
 
 const getV=()=>{const v={};SL.forEach(s=>v[s[0]]=+$(s[0]).value);v.vend=+$('vend').value;v.pon=$('pon').checked?1:0;return v};
@@ -280,7 +294,7 @@ function drawMain(cv,W,H,dpr,pal,m,v){
 function drawSweep(cv,W,H,dpr,pal,v){
  cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
  if(pal.bg){g.fillStyle=pal.bg;g.fillRect(0,0,W,H)}
- const pts=[];for(let l=0;l<=40;l++)pts.push(model(v,l).p);
+ const pts=[];for(let l=0;l<=40;l++)pts.push(model(v,l).pc);
  const base=pts[0],lo=Math.max(0,Math.min(...pts)-.03),hi=Math.min(1,Math.max(...pts)+.03);
  const SX=l=>40+l/40*(W-52),SY=p=>H-22-(p-lo)/(hi-lo)*(H-34);
  g.font='11px system-ui,sans-serif';g.fillStyle=pal.fg;g.globalAlpha=.6;
@@ -298,17 +312,18 @@ function render(){
  const c=crests(v);
  $('da_r').textContent='today\'s paradigm ~'+Math.round(c.a)+' · new paradigm ~'+Math.round(c.a2);
  $('dc_r').textContent='technical ~'+Math.round(c.e)+' · political & human ~'+Math.round(c.l);
- $('pbody').hidden=!on;$('pqw').hidden=!on;$('pqhint').hidden=on;$('sweepcard').hidden=!on;$('t0').hidden=!on;$('td').hidden=!on;
+ $('pbody').hidden=!on;$('pqw').hidden=!on;$('pqhint').hidden=on;$('sweepcard').hidden=!on;$('t0').hidden=!on;$('tw').hidden=!on;$('td').hidden=!on;
  document.querySelectorAll('.pz').forEach(e=>e.hidden=!on);
  $('hero').className=on?'hero':'hero one';
- $('plab').textContent=on?'pbloom: with the pause':'pbloom';
+ $('plab').textContent='pbloom';
  const m=model(v,PL),d=(m.p-m.p0)*100;
- if(on&&(v.pu>0||v.lu>0)){const mc=model(v,PL,13);m.fa=mc.fa;m.fc=mc.fc;m.Fc=mc.Fc}   // finer sampling for smooth curves only
- $('p').textContent=(m.p*100).toFixed(1)+'%';$('p0').textContent=(m.p0*100).toFixed(1)+'%';
+ const unc=v.pu>0||v.lu>0||v.sau>0||v.snu>0||v.stu>0||v.shu>0;
+ if(on&&unc){const mc=model(v,PL,13);m.fa=mc.fa;m.fc=mc.fc;m.Fc=mc.Fc}   // finer sampling for smooth curves only
+ $('pw').textContent=(m.pc*100).toFixed(1)+'%';$('p').textContent=(m.p*100).toFixed(1)+'%';$('p0').textContent=(m.p0*100).toFixed(1)+'%';
  const e=$('pd'),ds=Math.abs(d)<.05?'0.0':(d>0?'+':'')+d.toFixed(1);
  e.textContent=ds+' pts';e.className='n '+(d>.05?'up':d<-.05?'down':'');
- $('pv').textContent=Math.abs(d)<.05?'no real change':d>0?'the pause helps':'the pause hurts';
- $('note').textContent=on&&m.leftA>.005?(m.leftA*100).toFixed(0)+'% of ASI mass is pushed past 2100 by the pause':'';
+ $('pv').textContent=(Math.abs(d)<.05?'no change':d>0?'helps':'hurts')+(v.pq<100?' (expected)':'');
+ $('note').textContent=on?[v.pq<100?v.pq+'% chance of pause':'',m.leftA>.005?(m.leftA*100).toFixed(0)+'% ASI past 2100':''].filter(Boolean).join(' · '):'';
  const cv=$('c'),dpr=devicePixelRatio||1,pal=livePal();
  drawMain(cv,cv.clientWidth,cv.clientHeight,dpr,pal,m,v);
  if(on){const sv=$('s');drawSweep(sv,sv.clientWidth,sv.clientHeight,dpr,pal,v)}
@@ -320,21 +335,21 @@ function render(){
 let scen=store.get('pbloom.scen2')||[];
 function renderScen(){
  if(!scen.length){$('scen').innerHTML='<div class="hint" style="margin-top:8px">No saved scenarios yet. Set the sliders, name it, and save to compare later.</div>';return}
- $('scen').innerHTML='<table><tr><th>Name</th><th>No pause</th><th>With pause</th><th>Effect</th><th></th></tr>'+scen.map((s,i)=>{
-  const d=(s.p-s.p0)*100,on=s.v.pon;return '<tr><td>'+s.name.replace(/</g,'&lt;')+'</td><td>'+(s.p0*100).toFixed(1)+'%</td><td>'+(on?(s.p*100).toFixed(1)+'%':'–')+'</td><td class="'+(on&&d>.05?'up':on&&d<-.05?'down':'')+'">'+(on?(d>0?'+':'')+d.toFixed(1):'–')+'</td><td><button data-l="'+i+'">Load</button> <button data-x="'+i+'">✕</button></td></tr>'}).join('')+'</table>';
+ $('scen').innerHTML='<table><tr><th>Name</th><th>No pause</th><th>With pause</th><th>pbloom</th><th>Effect</th><th></th></tr>'+scen.map((s,i)=>{
+  const d=(s.p-s.p0)*100,on=s.v.pon;return '<tr><td>'+s.name.replace(/</g,'&lt;')+'</td><td>'+(s.p0*100).toFixed(1)+'%</td><td>'+(on?((s.pc??s.p)*100).toFixed(1)+'%':'–')+'</td><td>'+(s.p*100).toFixed(1)+'%</td><td class="'+(on&&d>.05?'up':on&&d<-.05?'down':'')+'">'+(on?(d>0?'+':'')+d.toFixed(1):'–')+'</td><td><button data-l="'+i+'">Load</button> <button data-x="'+i+'">✕</button></td></tr>'}).join('')+'</table>';
 }
 $('scen').addEventListener('click',e=>{const t=e.target;
  if(t.dataset.l!==undefined){setV(scen[+t.dataset.l].v);render();toast('Loaded')}
  if(t.dataset.x!==undefined){scen.splice(+t.dataset.x,1);store.set('pbloom.scen2',scen);renderScen()}});
-$('save').onclick=()=>{const {v,m}=render();scen.push({name:$('sname').value.trim()||('Scenario '+(scen.length+1)),v,p:m.p,p0:m.p0});store.set('pbloom.scen2',scen);$('sname').value='';renderScen();toast('Saved')};
+$('save').onclick=()=>{const {v,m}=render();scen.push({name:$('sname').value.trim()||('Scenario '+(scen.length+1)),v,p:m.p,pc:m.pc,p0:m.p0});store.set('pbloom.scen2',scen);$('sname').value='';renderScen();toast('Saved')};
 function dl(name,mime,data){const b=data instanceof Blob?data:new Blob([data],{type:mime}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Downloading '+name)}
 const csvq=x=>'"'+String(x).replace(/"/g,'""')+'"';
 $('xcsv').onclick=()=>{const {v,m}=render();let o='year,asi_no_pause,asi_with_pause,alignment_no_pause,alignment_with_pause,alignment_done_by_year_with_pause\n';
  ys.forEach((y,i)=>{if(i%4==0)o+=[y,m.fa0[i],m.fa[i],m.fc0[i],m.fc[i],m.Fc[i]].map(x=>+(+x).toFixed(6)).join(',')+'\n'});dl('pbloom-curves.csv','text/csv',o)};
 $('xscen').onclick=()=>{if(!scen.length)return toast('Nothing saved yet');const ks=['pon',...SL.map(s=>s[0])];
- let o=['name',...ks,'vend','pbloom_no_pause','pbloom_with_pause'].join(',')+'\n';
- scen.forEach(s=>o+=[csvq(s.name),...ks.map(k=>s.v[k]),s.v.vend,s.p0.toFixed(5),s.p.toFixed(5)].join(',')+'\n');dl('pbloom-scenarios.csv','text/csv',o)};
-$('xjson').onclick=()=>{const {v,m}=render();dl('pbloom-settings.json','application/json',JSON.stringify({settings:v,result:{pbloom_with_pause:m.p,pbloom_no_pause:m.p0}},null,2))};
+ let o=['name',...ks,'vend','pbloom_no_pause','pbloom_if_pause_happens','pbloom_expected'].join(',')+'\n';
+ scen.forEach(s=>o+=[csvq(s.name),...ks.map(k=>s.v[k]),s.v.vend,s.p0.toFixed(5),(s.pc??s.p).toFixed(5),s.p.toFixed(5)].join(',')+'\n');dl('pbloom-scenarios.csv','text/csv',o)};
+$('xjson').onclick=()=>{const {v,m}=render();dl('pbloom-settings.json','application/json',JSON.stringify({settings:v,result:{pbloom_expected:m.p,pbloom_if_pause_happens:m.pc,pbloom_no_pause:m.p0}},null,2))};
 $('ijson').onclick=()=>$('ifile').click();
 $('ifile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const j=JSON.parse(t);setV(j.settings||j);render();toast('Settings loaded')}catch(x){toast('Could not read that file')}})};
 $('xlink').onclick=()=>{const {v}=render(),url=location.href.split('#')[0]+'#'+btoa(JSON.stringify(v)),b=$('linkbox');b.style.display='block';b.value=url;b.select();
@@ -343,7 +358,7 @@ $('xpng').onclick=()=>{const {v,m}=render(),on=!!v.pon,W=1200,pal={fg:'#e7e9ee',
  const SH=on?280:0;drawMain(c1,W,520,1,pal,m,v);if(on)drawSweep(c2,W,260,1,pal,v);o.width=W;o.height=150+520+SH+20;const g=o.getContext('2d');
  g.fillStyle=pal.bg;g.fillRect(0,0,o.width,o.height);g.fillStyle=pal.fg;g.font='bold 30px system-ui,sans-serif';
  const dd=(m.p-m.p0)*100;
- g.fillText(on?'pbloom '+(m.p*100).toFixed(1)+'%  (no pause '+(m.p0*100).toFixed(1)+'%, effect '+(dd>0?'+':'')+dd.toFixed(1)+' pts)':'pbloom '+(m.p*100).toFixed(1)+'% (no pause)',20,42);
+ g.fillText(on?'pbloom '+(m.p*100).toFixed(1)+'%  (if pause happens '+(m.pc*100).toFixed(1)+'%, no pause '+(m.p0*100).toFixed(1)+'%)':'pbloom '+(m.p*100).toFixed(1)+'% (no pause)',20,42);
  g.font='15px system-ui,sans-serif';g.globalAlpha=.75;
  const L=SL.filter(s=>on||s[8]!='pause').map(s=>s[1].slice(0,38)+' '+fmtV(s,v[s[0]]).replace(' political & human',' pol/human'));
  for(let i=0;i<L.length;i+=3)g.fillText(L.slice(i,i+3).join('   ·   '),20,72+i/3*20);g.globalAlpha=1;
