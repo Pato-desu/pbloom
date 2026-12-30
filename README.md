@@ -17,11 +17,11 @@ pbloom = sum over years t of  P(ASI arrives in t) x F(t)
 - **Difficulty sets timing.** Difficulty 0-100 maps to `2 x 40^(d/100)` years of normal-pace work.
 - **ASI is bimodal too.** Today's paradigm is enough (default, most of the weight), or a new paradigm is needed and ASI comes later.
 - **Alignment is bimodal.** An early technical crest plus a later crest that also needs political and human agreement (deployment time goes in the extra years). If you think alignment may come by default, lower the technical difficulty.
-- **A pause is a slower clock, not a wall.** During the pause, progress runs at `1 / (1 + impact)` of normal speed, separately for ASI and alignment. It never reaches zero, so leaks still happen.
+- **A pause is a slower clock, not a wall.** During the pause, progress runs at `1 / (1 + effect)` of normal speed (+100% = takes twice as long), separately for ASI and alignment. It never reaches zero, so leaks still happen.
 - **Pause uncertainty.** "Chance the pause happens" blends the with-pause and no-pause worlds. Start and length uncertainty average over a bell-shaped spread of start years and lengths.
 - **Three numbers.** `pbloom` (expected, depends on the chance the pause happens), `with pause` (if it happens) and `without pause`.
-- **Impact uncertainty.** Each of the four impacts has its own uncertainty, treated as independent of the others.
-- **Four separate impacts.** ASI (today's paradigm), ASI (new paradigm), technical alignment, political & human alignment. Negative values mean the pause speeds that thing up.
+- **Uncertainty of the effect.** Each of the four pause effects has its own uncertainty, treated as independent of the others.
+- **Four separate pause effects.** ASI (today's paradigm), ASI (new paradigm), technical alignment, political & human alignment. Positive values mean the pause slows that thing down; negative values mean it speeds it up.
 - **Result:** a pause helps only if it makes ASI harder more than it makes alignment harder. Other settings change how much.
 
 Not modelled: correlation between capabilities and alignment progress, multiple actors, pauses that end early or restart, partial credit for late alignment.

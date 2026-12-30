@@ -83,9 +83,9 @@ code{background:color-mix(in srgb,var(--fg) 10%,transparent);padding:1px 5px;bor
 <div class="main">
  <div class="col">
   <div class="hero" id="hero">
-   <div class="tile big"><small id="plab">pbloom</small><div class="n" id="p">–</div></div>
-   <div class="tile" id="tw" hidden><small>with pause</small><div class="n" id="pw">–</div></div>
-   <div class="tile" id="t0" hidden><small>without pause</small><div class="n" id="p0">–</div></div>
+   <div class="tile big"><small id="plab">pbloom: chance alignment is solved before ASI</small><div class="n" id="p">–</div></div>
+   <div class="tile" id="tw" hidden><small>if the pause happens</small><div class="n" id="pw">–</div></div>
+   <div class="tile" id="t0" hidden><small>if no pause</small><div class="n" id="p0">–</div></div>
    
   </div>
   <div class="card">
@@ -95,7 +95,7 @@ code{background:color-mix(in srgb,var(--fg) 10%,transparent);padding:1px 5px;bor
    <div class="legend">
     <span class="chip"><i style="color:var(--red)"></i>ASI arrival</span>
     <span class="chip"><i style="color:var(--blue)"></i>alignment solved</span>
-    <span class="chip"><i style="color:var(--grn);border-top-style:dotted"></i>alignment done by then (CDF)</span>
+    <span class="chip"><i style="color:var(--grn);border-top-style:dotted"></i>chance alignment already solved by then (cumulative)</span>
     <span class="chip pz" hidden>faint = no pause</span>
     <span class="chip pz" hidden>grey band = pause</span>
    </div>
@@ -137,10 +137,10 @@ code{background:color-mix(in srgb,var(--fg) 10%,transparent);padding:1px 5px;bor
  <p><code>pbloom = Σ over years t of  P(ASI arrives in t) × F(t)</code><br>
  where <code>F(t)</code> is the chance alignment is already done by year <code>t</code> (the CDF, i.e. the running total of the blue curve).</p>
  <ul>
-  <li><b>Difficulty → timing.</b> Difficulty d (0 to 100) means <code>2 × 40^(d/100)</code> years of normal-pace work: about 2 years at 0, 13 at 50, 80 at 100. Each crest is a bell centred there, and its uncertainty slider is the width.</li>
-  <li><b>Both ASI and alignment have two crests</b> (bimodal curves). ASI: today's paradigm is enough, or a new paradigm is needed (later, by the extra years). Alignment: a technical crest, or a later one that also needs political and human agreement (deployment time goes into its extra years). The "what do we need" sliders set the weight between the two crests. If you think alignment may turn out fine by default, lower the technical difficulty.</li>
-  <li><b>Pause = changed clock.</b> ASI (today's paradigm), ASI (new paradigm), technical alignment and political &amp; human alignment each get their own impact. During the pause that clock runs at <code>1 / (1 + impact)</code> of normal speed: +100% = half speed, 0% = unaffected, -50% = twice as fast. Slowing never reaches zero, so leaks, rogue deployments and defectors still make progress. The pause fades in and out over separate fade-in and fade-out times. After the pause the clock returns to normal speed, so each curve is the original one shifted later by the progress lost, with the part that fell inside the pause stretched out. If the pause ends abruptly the density jumps, because the probability that did not arrive during the pause is still waiting.</li>
-  <li><b>Impact uncertainty.</b> Each impact slider has its own uncertainty (a bell-shaped spread, never below -75%). The four impacts are treated as independent, so a strong pause for ASI does not imply a strong pause for alignment. The curves are averages over weaker and stronger pauses.</li>
+  <li><b>Difficulty → timing.</b> Difficulty d (0 to 100) means <code>2 × 40^(d/100)</code> years of normal-pace work: about 2 years at 0, 13 at 50, 80 at 100. Each peak is a bell centred there, and its uncertainty slider is the width.</li>
+  <li><b>Both ASI and alignment have two peaks</b> (bimodal curves). ASI: today's paradigm is enough, or a new paradigm is needed (later, by the extra years). Alignment: a technical peak, or a later one that also needs political and human agreement (deployment time goes into its extra years). The "what do we need" sliders set the weight between the two peaks. If you think alignment may turn out fine by default, lower the technical difficulty.</li>
+  <li><b>Pause = changed clock.</b> ASI (today's paradigm), ASI (new paradigm), technical alignment and political &amp; human alignment each get their own pause effect, expressed as extra time. During the pause that clock runs at <code>1 / (1 + effect)</code> of normal speed: +100% = takes twice as long (half speed), 0% = unaffected, -50% = takes half as long (twice as fast). Positive always means the pause slows that thing down. Slowing never reaches zero, so leaks, rogue deployments and defectors still make progress. The pause fades in and out over separate fade-in and fade-out times. After the pause the clock returns to normal speed, so each curve is the original one shifted later by the progress lost, with the part that fell inside the pause stretched out. If the pause ends abruptly the density jumps, because the probability that did not arrive during the pause is still waiting.</li>
+  <li><b>Uncertainty of the effect.</b> Each effect slider has its own uncertainty (a bell-shaped spread, never below -75%; the slider is in percentage points). The four effects are treated as independent, so a strong pause for ASI does not imply a strong pause for alignment. The curves are averages over weaker and stronger pauses.</li>
   <li><b>Pause uncertainty.</b> "Chance the pause happens" blends the with-pause and no-pause worlds. Start and length uncertainty average the result over a bell-shaped spread of start years and lengths (5 x 5 grid of cases).</li>
   <li><b>Probability beyond 2100.</b> If a pause pushes some ASI mass past 2100, it is credited with the chance alignment is done by 2100. Alignment mass beyond 2100 counts as "not done".</li>
   <li><b>Not modelled:</b> correlation between capabilities and alignment progress, partial credit for late alignment, multiple actors, pauses that end early or restart.</li>
@@ -193,7 +193,7 @@ function model(v,pl,fine){
  let fa=new Array(N).fill(0),Fc=new Array(N).fill(0),pp=0,left=0;
  pauseCases(v,pl,fine).forEach(sc=>{
   const W=winArr(sc.ps,sc.pl,v.ri,v.ro);
-  // every crest has its own pause impact, each with its own uncertainty (all independent).
+  // every peak has its own pause impact, each with its own uncertainty (all independent).
   // Independence lets us average each side separately, because pbloom is linear in each side.
   const avg=(F0,mean,sd)=>{const o=new Array(N).fill(0);
    impNodes(mean,sd,nd).forEach(([m,wt])=>{const Fr=warpF(F0,m/100,W);for(let i=0;i<N;i++)o[i]+=wt*Fr[i]});return o};
@@ -212,29 +212,29 @@ function model(v,pl,fine){
 const SL=[
  ['wa','Chance ASI needs a new paradigm',0,100,1,15,'%','0% = today\'s paradigm (scaling what we already have) is enough to reach ASI. 100% = it needs a research breakthrough, so it arrives later.','asi'],
  ['da','ASI difficulty with today\'s paradigm',0,100,1,40,'','How much normal-pace work ASI needs with today\'s paradigm. 0 = trivial, 100 = extremely hard. Your beliefs about how easy ASI is go here.','asi'],
- ['rs','Uncertainty of that crest (± years)',1,25,1,6,'u','How spread out your guess is. Small = confident, large = "could be much sooner or later".','asi','Uncertainty'],
- ['ga','Extra years if a new paradigm is needed',0,60,1,15,'y','How many years later the new-paradigm crest sits.','asi','Extra years: new paradigm'],
- ['rs2','Uncertainty of the new-paradigm crest (± years)',1,40,1,8,'u','Width of the new-paradigm crest.','asi','Uncertainty'],
- ['wl','What "alignment" do we need?',0,100,1,40,'wl','0% = the technical crest is enough. 100% = we also need the political & human crest. Your belief about how much of the problem is coordination, not engineering.','ali'],
+ ['rs','Uncertainty of the ASI peak (± years)',1,25,1,6,'u','How spread out your guess is. Small = confident, large = "could be much sooner or later".','asi','Uncertainty'],
+ ['ga','Extra years if a new paradigm is needed',0,60,1,15,'y','How many years later the new-paradigm peak sits.','asi','Extra years: new paradigm'],
+ ['rs2','Uncertainty of the new-paradigm peak (± years)',1,40,1,8,'u','Width of the new-paradigm peak.','asi','Uncertainty'],
+ ['wl','Chance alignment also needs political & human agreement',0,100,1,40,'wl','0% = the technical peak is enough. 100% = we also need the political & human peak. Your belief about how much of the problem is coordination, not engineering.','ali'],
  ['dc','Difficulty of technical alignment',0,100,1,45,'','Same 0-100 scale as ASI. If you think alignment might turn out fine by default (models end up aligned without much effort), lower this.','ali','Technical alignment difficulty'],
- ['bs','Uncertainty of technical crest (± years)',1,30,1,8,'u','Width of the technical alignment crest.','ali','Uncertainty'],
- ['gp','Extra years for political & human alignment',0,60,1,20,'y','How many years after the technical crest the political & human crest sits (agreeing on values, coordination). Include deployment time here too.','ali','Extra years: political & human'],
- ['bs2','Uncertainty of political & human crest (± years)',1,45,1,12,'u','Width of the political & human crest.','ali','Uncertainty'],
+ ['bs','Uncertainty of technical peak (± years)',1,30,1,8,'u','Width of the technical alignment peak.','ali','Uncertainty'],
+ ['gp','Extra years for political & human alignment',0,60,1,20,'y','How many years after the technical peak the political & human peak sits (agreeing on values, coordination). Include deployment time here too.','ali','Extra years: political & human'],
+ ['bs2','Uncertainty of political & human peak (± years)',1,45,1,12,'u','Width of the political & human peak.','ali','Uncertainty'],
  ['pq','Chance the pause happens',0,100,1,100,'%','Probability that the pause is actually enacted. 100% = it happens for sure. At 30%, the result is 30% "with pause" and 70% "no pause".','pause'],
  ['ps','Pause starts',2026,2060,1,2028,'','Year the pause begins.','pause'],
  ['pu','Uncertainty of the start (± years)',0,15,1,0,'u','Averages over earlier and later start dates (bell-shaped spread). 0 = exactly the year above.','pause','Uncertainty'],
- ['pl','Pause length (years)',1,40,1,10,'y','Years from the start until the pause is lifted. The fade-in happens inside this window, the fade-out right after it.','pause'],
+ ['pl','Pause length (years)',1,40,1,10,'y','Years from the start until the pause is lifted. The ramp-up happens inside this window, the ramp-down right after it.','pause'],
  ['lu','Uncertainty of the length (± years)',0,15,1,0,'u','Averages over shorter and longer pauses (bell-shaped spread). 0 = exactly the length above.','pause','Uncertainty'],
- ['ri','Fade in',0,10,.5,2,'y','Years the pause takes to reach full strength. 0 = instant.','pause'],
- ['ro','Fade out',0,10,.5,2,'y','Years it takes to wind down after the pause ends. 0 = instant.','pause'],
- ['sa','Impact on difficulty of ASI with today\'s paradigm',-75,300,1,150,'+%','+100% = ASI work becomes twice as hard while paused (half speed). Never reaches zero, so leaks still happen. Negative = the pause speeds it up (-50% = twice as fast).','pause','With today\'s paradigm'],
- ['sau','Uncertainty of that impact (± %)',0,200,5,0,'ux','How unsure you are about this impact (bell-shaped). 0 = exactly the value above. The result averages over weaker and stronger pauses, so the curves widen and pbloom can move even if the average stays the same.','pause','Uncertainty'],
- ['sn','Impact on difficulty of ASI with a new paradigm',-75,300,1,150,'+%','Same scale, for the new-paradigm path. A new paradigm is mostly research, so a pause on compute may bite less here (lower value), or more if the pause also covers research.','pause','With a new paradigm'],
- ['snu','Uncertainty of that impact (± %)',0,200,5,0,'ux','How unsure you are about this impact (bell-shaped). 0 = exactly the value above. The result averages over weaker and stronger pauses, so the curves widen and pbloom can move even if the average stays the same.','pause','Uncertainty'],
- ['st','Impact on difficulty of technical alignment',-75,300,1,40,'+%','Same scale, for technical alignment research (loses frontier models, talent, funding...). Negative = more time to catch up speeds it up.','pause','Technical'],
- ['stu','Uncertainty of that impact (± %)',0,200,5,0,'ux','How unsure you are about this impact (bell-shaped). 0 = exactly the value above. The result averages over weaker and stronger pauses, so the curves widen and pbloom can move even if the average stays the same.','pause','Uncertainty'],
- ['sh','Impact on difficulty of political & human alignment',-75,300,1,40,'+%','Same scale, for the political and human side (coordination, values). A pause might slow it (attention moves elsewhere) or speed it up (more time to negotiate).','pause','Political & human'],
- ['shu','Uncertainty of that impact (± %)',0,200,5,0,'ux','How unsure you are about this impact (bell-shaped). 0 = exactly the value above. The result averages over weaker and stronger pauses, so the curves widen and pbloom can move even if the average stays the same.','pause','Uncertainty'],
+ ['ri','Ramp-up (years to full strength)',0,10,.5,2,'y','Years the pause takes to reach full strength. 0 = instant.','pause'],
+ ['ro','Ramp-down (years to wind down)',0,10,.5,2,'y','Years it takes to wind down after the pause ends. 0 = instant.','pause'],
+ ['sa','Pause effect on time to reach ASI with today\'s paradigm',-75,300,1,150,'+%','How much longer the work takes while the pause is on. Positive = the pause SLOWS it down: +100% = takes twice as long (half speed), 0% = no effect. Never reaches a full stop, so leaks still happen. Negative = the pause speeds it up (-50% = takes half as long).','pause','With today\'s paradigm'],
+ ['sau','Uncertainty of that effect (± points)',0,200,5,0,'ux','How unsure you are about this effect, in percentage points around the value above (about two thirds of the probability falls inside ±1 step, bell-shaped). 0 = exactly the value above. The result averages over weaker and stronger pauses, so the curves widen and pbloom can move even if the average stays the same.','pause','Uncertainty'],
+ ['sn','Pause effect on time to reach ASI with a new paradigm',-75,300,1,150,'+%','Same scale (positive = slows down), for the new-paradigm path. A new paradigm is mostly research, so a pause on compute may bite less here (lower value), or more if the pause also covers research.','pause','With a new paradigm'],
+ ['snu','Uncertainty of that effect (± points)',0,200,5,0,'ux','How unsure you are about this effect, in percentage points around the value above (about two thirds of the probability falls inside ±1 step, bell-shaped). 0 = exactly the value above. The result averages over weaker and stronger pauses, so the curves widen and pbloom can move even if the average stays the same.','pause','Uncertainty'],
+ ['st','Pause effect on time to solve technical alignment',-75,300,1,40,'+%','Same scale (positive = slows down), for technical alignment research (loses frontier models, talent, funding...). Negative = the pause speeds it up (more time to catch up).','pause','Technical'],
+ ['stu','Uncertainty of that effect (± points)',0,200,5,0,'ux','How unsure you are about this effect, in percentage points around the value above (about two thirds of the probability falls inside ±1 step, bell-shaped). 0 = exactly the value above. The result averages over weaker and stronger pauses, so the curves widen and pbloom can move even if the average stays the same.','pause','Uncertainty'],
+ ['sh','Pause effect on time to reach political & human alignment',-75,300,1,40,'+%','Same scale (positive = slows down), for the political and human side (coordination, values). A pause might slow it (attention moves elsewhere) or speed it up (negative: more time to negotiate).','pause','Political & human'],
+ ['shu','Uncertainty of that effect (± points)',0,200,5,0,'ux','How unsure you are about this effect, in percentage points around the value above (about two thirds of the probability falls inside ±1 step, bell-shaped). 0 = exactly the value above. The result averages over weaker and stronger pauses, so the curves widen and pbloom can move even if the average stays the same.','pause','Uncertainty'],
 ];
 const DEF={};SL.forEach(s=>DEF[s[0]]=s[5]);DEF.vend=2060;DEF.pon=0;
 const PRESETS={
@@ -250,7 +250,7 @@ const PRESETS={
 
 const $=id=>document.getElementById(id);
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const fmtV=(s,x)=>s[6]=='u'?'± '+x+' y':s[6]=='ux'?'± '+x+'%':s[6]=='wl'?x+'% political':s[6]=='%'?x+'%':s[6]=='+%'?(x>0?'+':'')+x+'%':s[6]=='y'?x+' yrs':x;
+const fmtV=(s,x)=>s[6]=='u'?'± '+x+' y':s[6]=='ux'?'± '+x+' pts':s[6]=='wl'?x+'% needs politics too':s[6]=='%'?x+'%':s[6]=='+%'?(x>0?'+'+x+'% longer':x<0?'−'+(-x)+'% shorter':'0% (no effect)'):s[6]=='y'?x+' yrs':x;
 
 // build sliders
 const S=id=>SL.find(s=>s[0]==id);
@@ -264,7 +264,7 @@ $('g_asi').innerHTML='<div class="ch"><h4>🔴 ASI</h4><span class="rd" id="da_r
 ['wa','da','rs','ga','rs2'].forEach(id=>row([id],$('g_asi')));
 $('g_ali').innerHTML='<div class="ch"><h4>🔵 Alignment</h4><span class="rd" id="dc_r"></span></div>';
 ['wl','dc','bs','gp','bs2'].forEach(id=>row([id],$('g_ali')));
-$('g_pause').innerHTML='<div class="ch"><label class="tog"><input type="checkbox" id="pon"> ⏸ Simulate a pause</label><span class="hint" id="pqhint">see how a pause changes the odds</span><span id="pqw" hidden></span></div><div id="pbody" hidden><div class="pgrid"><div id="pt"><h4>Pause timing</h4></div><div id="pa"><h4>Impact on ASI difficulty</h4></div><div id="pc"><h4>Impact on alignment difficulty</h4></div></div></div>';
+$('g_pause').innerHTML='<div class="ch"><label class="tog"><input type="checkbox" id="pon"> ⏸ Simulate a pause</label><span class="hint" id="pqhint">see how a pause changes the odds</span><span id="pqw" hidden></span></div><div id="pbody" hidden><div class="pgrid"><div id="pt"><h4>Pause timing</h4></div><div id="pa"><h4>Pause effect on ASI (+ slows, − speeds up)</h4></div><div id="pc"><h4>Pause effect on alignment (+ slows, − speeds up)</h4></div></div></div>';
 mk(S('pq'),$('pqw'));
 ['ps','pu','pl','lu'].forEach(id=>row([id],$('pt')));row(['ri','ro'],$('pt'));
 ['sa','sau','sn','snu'].forEach(id=>row([id],$('pa')));['st','stu','sh','shu'].forEach(id=>row([id],$('pc')));
@@ -315,7 +315,7 @@ function render(){
  $('pbody').hidden=!on;$('pqw').hidden=!on;$('pqhint').hidden=on;$('sweepcard').hidden=!on;$('t0').hidden=!on;$('tw').hidden=!on;
  document.querySelectorAll('.pz').forEach(e=>e.hidden=!on);
  $('hero').className=on?'hero':'hero one';
- $('plab').textContent='pbloom';
+ $('plab').textContent=on?'pbloom (expected)':'pbloom';
  const m=model(v,PL);
  const unc=v.pu>0||v.lu>0||v.sau>0||v.snu>0||v.stu>0||v.shu>0;
  if(on&&unc){const mc=model(v,PL,13);m.fa=mc.fa;m.fc=mc.fc;m.Fc=mc.Fc}   // finer sampling for smooth curves only
@@ -331,7 +331,7 @@ function render(){
 let scen=store.get('pbloom.scen2')||[];
 function renderScen(){
  if(!scen.length){$('scen').innerHTML='<div class="hint" style="margin-top:8px">No saved scenarios yet. Set the sliders, name it, and save to compare later.</div>';return}
- $('scen').innerHTML='<table><tr><th>Name</th><th>No pause</th><th>With pause</th><th>pbloom</th><th>Effect</th><th></th></tr>'+scen.map((s,i)=>{
+ $('scen').innerHTML='<table><tr><th>Name</th><th>No pause</th><th>With pause</th><th>pbloom</th><th>Pause effect (pts)</th><th></th></tr>'+scen.map((s,i)=>{
   const d=(s.p-s.p0)*100,on=s.v.pon;return '<tr><td>'+s.name.replace(/</g,'&lt;')+'</td><td>'+(s.p0*100).toFixed(1)+'%</td><td>'+(on?((s.pc??s.p)*100).toFixed(1)+'%':'–')+'</td><td>'+(s.p*100).toFixed(1)+'%</td><td class="'+(on&&d>.05?'up':on&&d<-.05?'down':'')+'">'+(on?(d>0?'+':'')+d.toFixed(1):'–')+'</td><td><button data-l="'+i+'">Load</button> <button data-x="'+i+'">✕</button></td></tr>'}).join('')+'</table>';
 }
 $('scen').addEventListener('click',e=>{const t=e.target;
@@ -358,7 +358,7 @@ $('xpng').onclick=safe(()=>{const {v,m}=render(),on=!!v.pon,W=1200,pal={fg:'#e7e
  const dd=(m.p-m.p0)*100;
  g.fillText(on?'pbloom '+(m.p*100).toFixed(1)+'%  (if pause happens '+(m.pc*100).toFixed(1)+'%, no pause '+(m.p0*100).toFixed(1)+'%)':'pbloom '+(m.p*100).toFixed(1)+'% (no pause)',20,42);
  g.font='15px system-ui,sans-serif';g.globalAlpha=.75;
- const L=SL.filter(s=>on||s[8]!='pause').map(s=>s[1].slice(0,38)+' '+String(fmtV(s,v[s[0]])).replace(' political',' pol.'));
+ const L=SL.filter(s=>on||s[8]!='pause').map(s=>s[1].slice(0,38)+' '+String(fmtV(s,v[s[0]])).replace(' needs politics too',' +pol.'));
  for(let i=0;i<L.length;i+=3)g.fillText(L.slice(i,i+3).join('   ·   '),20,72+i/3*20);g.globalAlpha=1;
  g.drawImage(c1,0,150);if(on)g.drawImage(c2,0,150+520+20);
  o.toBlob(b=>b?dl('pbloom.png','image/png',b):toast('Could not make the image'))});
